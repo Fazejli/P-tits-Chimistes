@@ -1,0 +1,546 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Guide Animateur — La Course des Liquides</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:ital,wght@0,400;0,600;0,700;0,800;1,600&display=swap">
+<style>
+:root{
+  --paper:#FFF9F7; --paper-alt:#FBE9EE; --ink:#2B1017; --ink-soft:#6E4552; --ink-faint:#A98995;
+  --brand:#A30E44; --brand-ink:#FFF3F6; --brand-soft:#F6D3DE;
+  --good:#2F7D52; --good-bg:#E3F1E7; --warn:#A9670A; --warn-bg:#FAEED2; --bad:#B23B3B; --bad-bg:#FAE5E3;
+  --line:#F0D5DD; --card:#FFFFFF;
+  --shadow:0 1px 2px rgba(43,16,23,.05), 0 10px 24px rgba(43,16,23,.07);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#1B1114; --paper-alt:#241419; --ink:#F5E7EA; --ink-soft:#CBAAB4; --ink-faint:#87707A;
+    --brand:#F2839E; --brand-ink:#2B0E16; --brand-soft:#3B1B24;
+    --good:#79CB9C; --good-bg:#173423; --warn:#E9B75A; --warn-bg:#33260C; --bad:#E48A8A; --bad-bg:#3A1E1E;
+    --line:#3A2429; --card:#221519;
+    --shadow:0 1px 2px rgba(0,0,0,.4), 0 10px 26px rgba(0,0,0,.4);
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#1B1114; --paper-alt:#241419; --ink:#F5E7EA; --ink-soft:#CBAAB4; --ink-faint:#87707A;
+  --brand:#F2839E; --brand-ink:#2B0E16; --brand-soft:#3B1B24;
+  --good:#79CB9C; --good-bg:#173423; --warn:#E9B75A; --warn-bg:#33260C; --bad:#E48A8A; --bad-bg:#3A1E1E;
+  --line:#3A2429; --card:#221519;
+  --shadow:0 1px 2px rgba(0,0,0,.4), 0 10px 26px rgba(0,0,0,.4);
+}
+*{box-sizing:border-box;}
+html,body{height:100%;}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:'Nunito',Arial,sans-serif;display:flex;flex-direction:column;}
+h1,h2,h3{font-family:'Baloo 2',Georgia,serif;margin:0;}
+
+header{flex:none;display:flex;flex-direction:column;gap:8px;padding:14px 18px calc(10px + env(safe-area-inset-top,0px)) 18px;background:var(--brand);color:var(--brand-ink);}
+.hrow{display:flex;align-items:center;justify-content:space-between;gap:10px;}
+.hbrand{display:flex;align-items:center;gap:8px;font-weight:800;font-size:13px;text-transform:uppercase;letter-spacing:.6px;opacity:.92;}
+.hstep{font-weight:700;font-size:13px;opacity:.92;}
+.progress{height:6px;border-radius:4px;background:rgba(255,255,255,.28);overflow:hidden;}
+.progress > i{display:block;height:100%;background:#fff;border-radius:4px;transition:width .35s ease;}
+
+main{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;align-items:center;padding:22px 18px 28px;}
+.stage{width:100%;max-width:640px;display:flex;flex-direction:column;gap:16px;}
+
+.stepicon{font-size:44px;text-align:center;}
+.steptitle{font-size:clamp(22px,4vw,30px);font-weight:800;color:var(--brand);text-align:center;text-wrap:balance;}
+.stepsub{font-size:14px;color:var(--ink-soft);text-align:center;font-weight:600;}
+
+.say{background:var(--paper-alt);border-left:5px solid var(--brand);border-radius:0 12px 12px 0;padding:14px 16px;font-size:15.5px;font-weight:700;line-height:1.45;font-style:italic;color:var(--ink);}
+.say .lbl{display:block;font-style:normal;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;color:var(--brand);margin-bottom:5px;}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;box-shadow:var(--shadow);}
+.card h3{font-size:13px;font-weight:800;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.4px;margin-bottom:10px;}
+
+.checklist{display:flex;flex-direction:column;gap:2px;}
+.citem{display:flex;align-items:center;gap:10px;padding:9px 4px;border-radius:9px;cursor:pointer;font-weight:700;font-size:14.5px;}
+.citem:hover{background:var(--paper-alt);}
+.citem .box{flex:none;width:24px;height:24px;border-radius:7px;border:2px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:14px;transition:background .15s,border-color .15s;}
+.citem.done .box{background:var(--good);border-color:var(--good);color:#fff;}
+.citem.done span.txt{color:var(--ink-faint);text-decoration:line-through;}
+
+.timerbox{display:flex;flex-direction:column;align-items:center;gap:12px;}
+.timerbig{font-family:'Baloo 2',serif;font-weight:700;font-size:clamp(44px,12vw,64px);color:var(--brand);font-variant-numeric:tabular-nums;}
+.timerbtns{display:flex;gap:10px;}
+
+.quizq{font-size:16px;font-weight:800;text-align:center;margin-bottom:4px;}
+.quizopts{display:flex;flex-direction:column;gap:10px;}
+.qopt{font-family:inherit;font-weight:700;font-size:14.5px;text-align:left;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:13px 16px;cursor:pointer;transition:transform .08s, border-color .15s, background .15s;}
+.qopt:hover{transform:translateY(-1px);}
+.qopt.correct{background:var(--good-bg);border-color:var(--good);}
+.qopt.wrong{background:var(--bad-bg);border-color:var(--bad);}
+.qopt:disabled{cursor:default;}
+.qexplain{font-size:13.5px;font-weight:600;color:var(--ink-soft);background:var(--paper-alt);border-radius:10px;padding:11px 14px;display:none;}
+.qexplain.show{display:block;}
+
+.vote{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;}
+.vote button{font-family:inherit;font-weight:800;font-size:14px;border:2px solid var(--line);background:var(--card);border-radius:999px;padding:11px 20px;cursor:pointer;}
+.vote button.picked{background:var(--brand);color:var(--brand-ink);border-color:var(--brand);}
+
+.scoretag{align-self:center;font-family:'Baloo 2',serif;font-weight:700;font-size:18px;color:var(--brand);background:var(--paper-alt);border-radius:999px;padding:8px 18px;}
+
+.retenir{display:flex;flex-direction:column;gap:12px;}
+.retenir .r{display:flex;gap:14px;align-items:flex-start;background:var(--paper-alt);border-radius:12px;padding:14px 16px;}
+.retenir .r .n{flex:none;width:34px;height:34px;border-radius:50%;background:var(--brand);color:var(--brand-ink);display:flex;align-items:center;justify-content:center;font-family:'Baloo 2',serif;font-weight:700;font-size:17px;}
+.retenir .r .t{font-size:16px;font-weight:800;line-height:1.4;}
+.retenir .r .p{display:block;font-size:12.5px;font-weight:600;color:var(--ink-soft);margin-top:3px;}
+
+.vocab{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;}
+.vocab span{background:var(--paper-alt);border:1px solid var(--line);border-radius:999px;padding:7px 13px;font-weight:700;font-size:12.5px;color:var(--brand);cursor:pointer;}
+.vocab span:hover{border-color:var(--brand);}
+
+.popover-backdrop{position:fixed;inset:0;z-index:59;}
+.popover{position:fixed;z-index:60;width:260px;max-width:calc(100vw - 32px);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;box-shadow:var(--shadow);font-size:13px;font-weight:600;line-height:1.45;color:var(--ink);}
+.popover .term{display:block;font-family:'Baloo 2',serif;font-weight:700;color:var(--brand);font-size:14.5px;margin-bottom:4px;}
+
+.memo{border:1.5px dashed var(--line);border-radius:12px;overflow:hidden;background:var(--paper-alt);}
+.memo summary{cursor:pointer;padding:12px 14px;font-weight:800;font-size:12px;text-transform:uppercase;letter-spacing:.4px;color:var(--brand);list-style:none;display:flex;align-items:center;gap:7px;}
+.memo summary::-webkit-details-marker{display:none;}
+.memo summary::before{content:"▸";font-size:11px;transition:transform .15s;}
+.memo[open] summary::before{transform:rotate(90deg);}
+.memo .memobody{padding:0 14px 14px;font-size:13px;line-height:1.65;font-weight:600;color:var(--ink-soft);white-space:pre-line;}
+
+.bigbtn{align-self:center;font-family:'Baloo 2',serif;font-weight:700;font-size:16px;border:none;background:var(--brand);color:var(--brand-ink);border-radius:14px;padding:14px 30px;cursor:pointer;box-shadow:var(--shadow);}
+.bigbtn:active{transform:translateY(1px);}
+
+footer{flex:none;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 18px calc(12px + env(safe-area-inset-bottom,0px));background:var(--card);border-top:1px solid var(--line);}
+.navbtn{font-family:'Baloo 2',serif;font-weight:700;font-size:14.5px;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:12px 18px;cursor:pointer;}
+.navbtn.primary{background:var(--brand);color:var(--brand-ink);border-color:transparent;}
+.navbtn:disabled{opacity:.4;cursor:not-allowed;}
+.dots{display:flex;gap:5px;}
+.dots i{width:6px;height:6px;border-radius:50%;background:var(--line);}
+.dots i.on{background:var(--brand);}
+[hidden]{display:none!important;}
+</style>
+</head>
+<body>
+<header>
+  <div class="hrow">
+    <div class="hbrand">🧪 Les P'tits Chimistes</div>
+    <div class="hstep" id="hStep"></div>
+  </div>
+  <div class="progress"><i id="progFill"></i></div>
+</header>
+<main><div class="stage" id="stage"></div></main>
+<footer>
+  <button class="navbtn" id="prevBtn" type="button">◀ Précédent</button>
+  <div class="dots" id="dots"></div>
+  <button class="navbtn primary" id="nextBtn" type="button">Suivant ▶</button>
+</footer>
+
+<script>
+(function(){
+  const STEPS = [
+    { kind:"title" },
+    { kind:"info", icon:"⚠️", title:"Sécurité — à rappeler", say:"Aujourd'hui, on joue avec des liquides de la cuisine… mais ce n'est PAS pour manger ! On ne goûte rien, même pas le miel. Le liquide vaisselle pique les yeux : on ne se touche pas les yeux. Et l'huile par terre, ça glisse beaucoup : on essuie tout de suite !",
+      list:["On ne goûte rien, même pas le miel","On ne touche pas ses yeux : le liquide vaisselle pique (si ça arrive : rincer à l'eau et prévenir un adulte)","On verse doucement, au-dessus du plateau","L'huile par terre glisse beaucoup : on prévient et on essuie tout de suite","On ne secoue pas la tour des liquides"] },
+    { kind:"checklist", icon:"🧰", title:"Matériel à préparer", sub:"Presque zéro achat : tout vient de la cuisine et des séances précédentes",
+      items:[
+        "🍯 Miel liquide (ou sirop de sucre de canne / de grenadine) : un petit pot",
+        "🫒 Huile de cuisine (tournesol ou colza) : une petite bouteille",
+        "🧴 Liquide vaisselle, de préférence coloré (vert ou bleu)",
+        "💧 Eau colorée avec quelques gouttes de colorant alimentaire (ou une goutte de gouache)",
+        "1 plateau par équipe (plateau de cantine, plaque de four ou couvercle de boîte) + 1 ou 2 livres pour l'incliner",
+        "Ruban adhésif ou feutre : une ligne de départ et une ligne d'arrivée sur chaque plateau",
+        "Petites cuillères : 4 par équipe (une par liquide, pour ne pas les mélanger)",
+        "♻️ Gobelets transparents (ou bouteilles coupées de la séance 7) : 1 par équipe pour la tour + 4 petits gobelets pour servir les liquides",
+        "Petits objets : bouchon de liège, trombone (ou pièce), grain de raisin, perle en plastique, ♻️ petit bout de pâte à modeler",
+        "♻️ Essuie-tout, torchons, éponges, feuilles + crayons pour la fiche",
+        "Avant l'arrivée des enfants : faire une tour des liquides d'essai pour vérifier que les couches se forment bien",
+        "Avant l'arrivée des enfants : ajouter sur la fiche un tableau d'arrivée « 1er / 2e / 3e / 4e » à côté des 3 colonnes"
+      ],
+      memo:"ORDRE DE LA TOUR (du bas vers le haut) : miel → liquide vaisselle → eau colorée → huile. On verse du plus lourd au plus léger, très lentement, le long de la paroi du gobelet ou sur le dos d'une cuillère.\n\nPAS DE MIEL ? Le sirop de sucre de canne ou de grenadine marche pour la tour (il va au fond). Pour la course, il est moins lent que le miel, mais reste plus lent que l'eau.\n\nLE LIQUIDE VAISSELLE ET L'EAU se mélangent si on verse trop vite. Si la couche se brouille, ce n'est pas grave : on voit quand même l'huile au-dessus et le miel au fond.\n\nPAS ASSEZ DE PLATEAUX ? 2 équipes de 7-8 avec un plateau chacune (comme les bacs de la séance 7), ou une seule course menée par l'intervenant avec 4 « pilotes ».\n\nCETTE SÉANCE PROLONGE LA SÉANCE 8 : le fluide magique changeait selon notre geste. Aujourd'hui, on compare des liquides « normaux » : est-ce qu'ils coulent tous pareil ?" },
+    { kind:"info", icon:"🎯", title:"Ce qu'on va apprendre", sub:"0–5 min",
+      say:"Bienvenue chimistes ! La semaine dernière, notre fluide magique était parfois solide, parfois liquide. Aujourd'hui, on s'intéresse aux liquides de la cuisine : l'eau, l'huile, le miel, le liquide vaisselle… Est-ce qu'ils coulent tous pareil ? Et si on les verse ensemble, est-ce qu'ils se mélangent ? Place à la grande course des liquides !",
+      list:["Rappel de la séance 8 : « Le fluide magique, c'était quoi ? » → solide quand on va vite, liquide quand on va doucement","Rappeler le mot viscosité : la difficulté qu'a un liquide à couler","Montrer les 4 liquides dans des gobelets transparents : « Lequel est le plus épais ? Le plus lourd ? » — noter au tableau sans corriger","Annoncer l'objectif : découvrir 3 choses sur les liquides","Nouvelle règle du chimiste : l'essai juste, on ne change qu'une seule chose à la fois","Former 4 équipes de 3-4 enfants, une par plateau"],
+      timer:300,
+      memo:"IDÉES FRÉQUENTES CHEZ LES ENFANTS :\n• « Le plus épais, c'est le plus lourd » → c'est LA grande idée qu'on va démonter aujourd'hui. L'huile est plus épaisse que l'eau… et pourtant elle flotte dessus !\n• « Tous les liquides, ça coule pareil » → ils coulent tous, mais pas à la même vitesse.\n• « Le miel, ce n'est pas un liquide, c'est de la pâte » → si : il coule et prend la forme du pot. C'est un liquide, juste très visqueux.\n\nGARDER LES RÉPONSES AU TABLEAU (épais / lourd) pour y revenir à la fin." },
+    { kind:"vote", icon:"🤔", title:"Le mystère n°1 : qui va gagner ?", sub:"5–8 min",
+      say:"Voici la piste : un plateau penché, avec une ligne de départ et une ligne d'arrivée. Sur la ligne de départ, on pose en même temps une cuillère d'eau, d'huile, de liquide vaisselle et de miel. À votre avis, quel liquide va arriver le premier ?",
+      options:["L'eau","L'huile","Le liquide vaisselle","Le miel"],
+      note:"Il n'y a pas de mauvaise réponse à une hypothèse ! Compte les mains levées et clique sur le liquide qui a le plus de votes. Chacun note son classement (1er, 2e, 3e, 4e) dans la colonne « Je pense ».",
+      memo:"RÉSULTAT HABITUEL : 1er l'eau, 2e l'huile, 3e le liquide vaisselle, 4e le miel (très loin derrière !).\n\nL'ORDRE ENTRE L'HUILE ET LE LIQUIDE VAISSELLE peut varier selon les marques. Si votre résultat est différent, c'est très bien : on écrit ce qu'on voit, pas ce qu'on attendait. C'est ça, être scientifique.\n\nL'EAU part très vite mais peut s'étaler en largeur : on regarde quelle goutte franchit la ligne d'arrivée en premier." },
+    { kind:"checklist", icon:"🪄", title:"Démonstration guidée", sub:"8–12 min",
+      say:"Je penche le plateau avec un livre. Mes 4 pilotes posent chacun une cuillère de liquide sur la ligne de départ… À 3, on lâche tout ! 1, 2, 3… Partez !",
+      items:["Poser un livre sous un côté du plateau pour faire une pente","Tracer la ligne de départ et la ligne d'arrivée","Choisir 4 « pilotes », un par liquide, chacun avec sa cuillère","Au signal, verser les 4 cuillères en même temps sur la ligne de départ","Observer qui franchit la ligne d'arrivée en premier","Annoncer le classement et le comparer au vote"],
+      memo:"POURQUOI LA MÊME CUILLÈRE ET LE MÊME SIGNAL : pour que la course soit juste ! Si un liquide part avant les autres ou en plus grande quantité, on ne peut pas comparer. C'est la règle de l'essai juste : on ne change qu'une seule chose (ici, le liquide).\n\nSI LE MIEL NE BOUGE PRESQUE PAS : c'est normal, il est très visqueux. On peut laisser le plateau penché et revenir voir à la fin de la séance !\n\nLE MOT DU JOUR : la viscosité. Plus un liquide est visqueux, plus il coule lentement." },
+    { kind:"timer", icon:"🏁", title:"Expérience 1 : la grande course", sub:"12–22 min", seconds:600,
+      say:"À chaque équipe sa course ! Vous posez vos 4 liquides en même temps sur la ligne de départ, et vous notez le classement. Ensuite, on ajoute un livre pour pencher plus fort : est-ce que le classement change ?",
+      list:["Avant la course : chacun écrit son classement « Je pense… » sur la fiche","Course 1 : 4 pilotes, 4 cuillères, départ au signal","Noter le classement dans le tableau d'arrivée (« Je vois… »)","Course 2 : ajouter un livre pour pencher plus — tout va plus vite… mais le classement change-t-il ?","Défi bonus : taper le miel d'un coup sec avec la cuillère, comme le fluide magique. Devient-il dur ?","Remplir « Je comprends… »"],
+      memo:"CE QU'ON OBSERVE : avec plus de pente, tous les liquides vont plus vite, mais le classement reste le même. La viscosité, c'est comme une « carte d'identité » de chaque liquide.\n\nL'ESSAI JUSTE : dans la course 2, on n'a changé qu'une chose (la pente). Si on avait aussi changé les cuillères, on ne saurait pas ce qui a fait la différence.\n\nLE DÉFI BONUS DU MIEL : le miel ne devient pas dur quand on le tape, il reste un liquide lent. C'est un liquide « normal » (newtonien), comme l'eau, juste beaucoup plus visqueux. Le fluide magique, lui, était bizarre (non-newtonien).\n\nPOURQUOI LE MIEL EST-IL SI LENT ? Il est plein de sucre : ses minuscules particules s'accrochent les unes aux autres et glissent difficilement. Dans l'eau, elles glissent très facilement.\n\nASTUCE : s'il fait froid dans la salle, le miel est encore plus lent. Un liquide chaud coule plus vite (pensez au miel dans un thé chaud)." },
+    { kind:"vote", icon:"🤔", title:"Le mystère n°2 : l'huile et l'eau", sub:"22–25 min",
+      say:"Je vais verser de l'huile dans un gobelet d'eau. L'huile est plus épaisse que l'eau : elle coule moins vite, on vient de le voir ! À votre avis, l'huile va…",
+      options:["Couler au fond","Flotter sur l'eau","Se mélanger avec l'eau"],
+      note:"Compte les mains levées et clique sur l'option qui a le plus de votes. Chacun note son hypothèse dans la colonne « Je pense ». Puis versez l'huile devant tout le monde !",
+      memo:"RÉPONSE RÉELLE : l'huile flotte sur l'eau ! Pourtant, elle est plus épaisse (plus visqueuse). C'est LA surprise de la séance : épais ne veut pas dire lourd.\n\nBEAUCOUP D'ENFANTS VOTENT « COULER AU FOND » parce qu'ils pensent que ce qui est épais est lourd. C'est une très bonne hypothèse… qu'on vient de vérifier.\n\nLIEN AVEC LA SÉANCE 5 (les mélanges) : l'huile ne se dissout pas dans l'eau. Même si on remue, elles finissent toujours par se séparer." },
+    { kind:"timer", icon:"🌈", title:"Expérience 2 : la tour des liquides", sub:"25–35 min", seconds:600,
+      say:"Chaque équipe va construire sa tour ! On verse très lentement, le long du gobelet, dans cet ordre : le miel, puis le liquide vaisselle, puis l'eau colorée, et enfin l'huile. Regardez bien : est-ce que les liquides se mélangent ?",
+      list:["Verser 2 cuillères de miel au fond du gobelet transparent","Verser doucement le liquide vaisselle, le long de la paroi","Verser l'eau colorée très lentement, sur le dos d'une cuillère","Terminer par l'huile, toujours très lentement","Observer les couches : combien en voit-on ? Laquelle est en haut, en bas ?","Dessiner la tour sur la fiche et colorier chaque couche"],
+      memo:"CE QU'ON OBSERVE : 4 couches bien séparées. En bas le miel, puis le liquide vaisselle, puis l'eau, et en haut l'huile.\n\nPOURQUOI ? Pour la même quantité (une cuillère), les liquides n'ont pas le même poids. Le plus lourd descend au fond, le plus léger reste en haut. Les scientifiques appellent ça la densité.\n\nL'ORDRE N'EST PAS CELUI DE LA COURSE !\n• Course (du plus rapide au plus lent) : eau, huile, liquide vaisselle, miel.\n• Tour (du haut vers le bas) : huile, eau, liquide vaisselle, miel.\nL'huile est plus lente que l'eau, mais plus légère → la vitesse (viscosité) et le poids (densité), ce n'est pas la même chose.\n\nSI LES COUCHES SE MÉLANGENT : on a versé trop vite. Laisser reposer quelques minutes : elles se reforment souvent en partie. Sinon, recommencer plus lentement.\n\nVÉRIFICATION AVEC UNE BALANCE (facultatif) : deux gobelets identiques, remplis au même niveau, un d'eau et un d'huile → l'huile est plus légère. Avec le miel, la différence se sent même dans la main !" },
+    { kind:"timer", icon:"🎯", title:"Expérience 3 : qui flotte où ?", sub:"35–41 min", seconds:360,
+      say:"Notre tour a 4 étages. Je lâche un bouchon, un trombone, un grain de raisin… À votre avis, à quel étage chaque objet va-t-il s'arrêter ?",
+      list:["Avant chaque objet : noter sur la fiche l'étage prévu (« Je pense… »)","Lâcher doucement le bouchon de liège : il reste tout en haut, sur l'huile","Lâcher le trombone (ou la pièce) : il descend jusqu'au fond","Lâcher le grain de raisin, la perle, le bout de pâte à modeler : où s'arrêtent-ils ?","Rappeler la séance 6 : un objet flotte sur un liquide plus lourd que lui","Noter « Je vois / Je comprends »"],
+      memo:"CE QU'ON OBSERVE : chaque objet s'arrête à l'étage où le liquide du dessous est plus lourd que lui. Le bouchon, très léger, flotte sur l'huile. Le trombone, très lourd pour sa taille, traverse tout (lentement dans le miel !).\n\nLES OBJETS DU MILIEU (raisin, perle, pâte à modeler) : leur étage dépend des objets et des liquides utilisés. Les résultats peuvent varier d'une équipe à l'autre : c'est normal, on note ce qu'on voit.\n\nLIEN AVEC LA SÉANCE 6 : on avait vu que certains objets flottent sur l'eau et d'autres coulent. Aujourd'hui, on découvre qu'un objet peut couler dans un liquide… et flotter sur le suivant !\n\nLE TROMBONE DANS LE MIEL descend très lentement : c'est la viscosité qui le freine. On retrouve l'expérience 1 !" },
+    { kind:"info", icon:"🧪", title:"Pourquoi ça marche ?", sub:"41–47 min",
+      say:"On a découvert deux choses différentes. La première : certains liquides coulent vite, d'autres lentement. C'est la viscosité. La deuxième : pour la même quantité, certains liquides sont plus lourds que d'autres. Le plus lourd va au fond. C'est la densité. Et la grande surprise : l'huile est plus lente que l'eau, mais plus légère ! Épais ne veut pas dire lourd.",
+      list:["Mettre en commun les fiches : le classement de la course, le dessin de la tour","Écrire les deux classements au tableau : sont-ils dans le même ordre ? (Non !)","Revenir au tableau du début : « Le plus épais, c'est le plus lourd ? » → qui a changé d'avis ?","Faire dire par 2-3 enfants la différence entre « coule lentement » et « va au fond »","Redire les mots : liquide, viscosité, densité, couche"],
+      timer:360,
+      memo:"RÉCAP :\n• Viscosité = la difficulté à couler. Du plus visqueux au moins visqueux : miel, liquide vaisselle, huile, eau.\n• Densité = le poids pour une même quantité. Du plus dense au moins dense : miel, liquide vaisselle, eau, huile.\n• Les deux ne vont pas toujours ensemble : l'huile est plus visqueuse que l'eau, mais moins dense.\n\nDES IMAGES POUR LES PETITS :\n• La viscosité, c'est comme une foule (on retrouve la séance 8 !) : dans l'eau, tout le monde glisse ; dans le miel, tout le monde se tient la main et avance lentement.\n• La densité, c'est comme des sacs à dos de la même taille, plus ou moins remplis : le plus rempli tombe au fond.\n\nDANS LA VRAIE VIE : quand un bateau perd du pétrole en mer, le pétrole flotte et forme une nappe à la surface, comme notre huile. Dans une vinaigrette, l'huile remonte aussi au-dessus du vinaigre.\n\nPOUR LES PLUS GRANDS : la densité, c'est la masse pour un même volume. 1 litre d'eau pèse 1 kg, 1 litre d'huile environ 920 g, 1 litre de miel environ 1,4 kg." },
+    { kind:"retenir", icon:"📌", title:"Ce qu'on retient", sub:"47–51 min",
+      say:"Voilà ce qu'on a appris aujourd'hui. Je lis la phrase, et vous la redites avec vos mots !",
+      points:[
+        { t:"Les liquides ne coulent pas tous à la même vitesse.", p:"C'est la viscosité : le miel est très visqueux, l'eau très peu." },
+        { t:"Le liquide le plus lourd va au fond, le plus léger flotte dessus.", p:"C'est la densité : dans notre tour, le miel est en bas, l'huile en haut." },
+        { t:"Épais ne veut pas dire lourd !", p:"L'huile coule moins vite que l'eau… mais elle flotte dessus." }
+      ],
+      memo:"COMMENT FAIRE : lire une phrase, puis demander à 2-3 enfants de la reformuler avec leurs mots, sans regarder l'écran. Si un enfant la dit autrement mais juste, on valide !\n\nÀ LA FIN : demander « Qui pensait que l'huile allait couler au fond ? Qui a changé d'avis ? » C'est la preuve qu'on a appris quelque chose.\n\nLIEN AVEC LA MÉTHODE : aujourd'hui, on a ajouté l'essai juste (on ne change qu'une chose à la fois) à « Je pense / Je vois / Je comprends »." },
+    { kind:"quiz", icon:"🎓", title:"Quiz des chercheurs", sub:"51–56 min · si le temps manque, on le fera la semaine prochaine",
+      questions:[
+        { q:"Dans la grande course, quel liquide arrive le dernier ?", options:["L'eau","Le miel","L'huile"], correct:1, explain:"Le miel est le plus visqueux : ses particules s'accrochent et glissent difficilement, il coule très lentement." },
+        { q:"La viscosité, c'est…", options:["La couleur d'un liquide","La difficulté qu'a un liquide à couler","Le goût d'un liquide"], correct:1, explain:"Plus un liquide est visqueux, plus il coule lentement. Le miel est très visqueux, l'eau très peu." },
+        { q:"Si je verse de l'huile dans de l'eau, l'huile…", options:["Coule au fond","Flotte sur l'eau","Disparaît dans l'eau"], correct:1, explain:"Pour la même quantité, l'huile est plus légère que l'eau : elle reste au-dessus, même si elle est plus épaisse !" },
+        { q:"Dans la tour des liquides, pourquoi le miel est-il tout en bas ?", options:["Parce qu'on l'a versé en premier","Parce que c'est le plus lourd pour la même quantité","Parce qu'il est jaune"], correct:1, explain:"Le miel est le plus dense. Même versé en dernier, il traverserait les autres couches (lentement !) pour descendre au fond." },
+        { q:"Pour que la course soit juste, il faut…", options:["Mettre plus de miel que d'eau","Partir tous en même temps, avec la même cuillère","Laisser partir l'eau en premier"], correct:1, explain:"Un essai juste : on ne change qu'une seule chose à la fois. Ici, seul le liquide change." }
+      ] },
+    { kind:"info", icon:"💬", title:"Débrief et rangement", sub:"56–60 min",
+      say:"Au début, qui pensait que le plus épais était forcément le plus lourd ? Et maintenant ? … Bravo : un vrai chimiste vérifie avant de croire !",
+      list:["Reprendre les 3 phrases de « Ce qu'on retient »","Demander à 2-3 enfants : « Qu'est-ce qui t'a le plus surpris ? »","Ranger : essuyer l'huile et le miel avec de l'essuie-tout, puis laver les plateaux à l'eau savonneuse","On peut garder une tour des liquides sur une étagère pour l'observer la semaine prochaine"],
+      timer:240,
+      memo:"L'HUILE NE VA PAS DANS L'ÉVIER (en grande quantité) : on l'absorbe avec de l'essuie-tout et on la jette à la poubelle. Les petites traces partent à l'eau savonneuse — c'est justement le rôle du liquide vaisselle : décoller le gras !\n\nIDÉE POUR LA MAISON : « Avec un adulte, dans un verre transparent, verse un peu d'eau puis un peu d'huile. Remue avec une cuillère et attends : que se passe-t-il ? Explique à tes parents pourquoi l'huile remonte. »" },
+    { kind:"vocabend", icon:"✅", title:"Séance terminée, bravo !" },
+    { kind:"end", icon:"🏆", title:"À bientôt les chercheurs !", teaser:"Bravo les P'tits Chimistes ! Aujourd'hui, vous avez découvert que les liquides ne coulent pas tous pareil, et qu'épais ne veut pas dire lourd. La prochaine fois : un ballon qui se gonfle… sans qu'on souffle dedans !" }
+  ];
+
+  const STORAGE_KEY = 'courseGuideStep';
+  let idx = 0;
+  try{ const s = parseInt(localStorage.getItem(STORAGE_KEY)||'',10); if(!isNaN(s) && s>=0 && s<STEPS.length) idx = s; }catch(e){}
+
+  let voteCounts = {};
+  let quizState = STEPS.find(s=>s.kind==='quiz') ? STEPS.find(s=>s.kind==='quiz').questions.map(()=>null) : [];
+  const checklistState = {};
+  let AC = null;
+  function beep(){
+    try{
+      AC = AC || new (window.AudioContext||window.webkitAudioContext)();
+      [0,0.18].forEach((d,i)=>{
+        const o=AC.createOscillator(), g=AC.createGain();
+        o.type='triangle'; o.frequency.value = i===0?880:1180;
+        const t=AC.currentTime+d;
+        g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(0.18,t+0.02); g.gain.exponentialRampToValueAtTime(0.0001,t+0.3);
+        o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t+0.32);
+      });
+    }catch(e){}
+  }
+
+  function saveStep(){ try{ localStorage.setItem(STORAGE_KEY, String(idx)); }catch(e){} }
+
+  function escapeHtml(s){ return String(s==null?'':s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+
+  const DEFINITIONS = {
+    "Liquide":"Une matière qui coule et qui prend la forme du récipient, comme l'eau, l'huile ou le miel.",
+    "Viscosité":"La difficulté qu'a un liquide à couler. Le miel est très visqueux, l'eau très peu.",
+    "Densité":"Le poids d'un liquide pour une même quantité. Le plus dense va au fond, le moins dense flotte dessus.",
+    "Couche":"Un étage de liquide dans la tour : les liquides qui ne se mélangent pas se rangent en couches.",
+    "Essai juste":"Une expérience où on ne change qu'une seule chose à la fois, pour savoir ce qui fait la différence.",
+    "Hypothèse":"Une idée qu'on propose avant de vérifier par l'expérience."
+  };
+  function closePopover(){
+    if(window._pop){ window._pop.backdrop.remove(); window._pop.pop.remove(); window._pop=null; }
+  }
+  function showPopover(anchor, term, def){
+    closePopover();
+    const backdrop = document.createElement('div');
+    backdrop.className = 'popover-backdrop';
+    backdrop.addEventListener('click', closePopover);
+    const pop = document.createElement('div');
+    pop.className = 'popover';
+    pop.innerHTML = `<span class="term">${escapeHtml(term)}</span>${escapeHtml(def)}`;
+    document.body.appendChild(backdrop);
+    document.body.appendChild(pop);
+    const r = anchor.getBoundingClientRect();
+    const pw = 260;
+    let left = Math.min(Math.max(16, r.left), window.innerWidth - pw - 16);
+    let top = r.bottom + 8;
+    if(top + 90 > window.innerHeight) top = Math.max(16, r.top - 90);
+    pop.style.left = left + 'px';
+    pop.style.top = top + 'px';
+    window._pop = {backdrop, pop};
+  }
+  function wireVocab(container){
+    container.querySelectorAll('.vocab span').forEach(el => {
+      el.addEventListener('click', (ev) => {
+        ev.stopPropagation();
+        const term = el.textContent;
+        const def = DEFINITIONS[term];
+        if(def) showPopover(el, term, def);
+      });
+    });
+  }
+
+  function renderMemo(step){
+    if(!step.memo) return '';
+    return `<details class="memo"><summary>🧠 Mémo tuteur — pour répondre aux questions</summary><div class="memobody">${escapeHtml(step.memo)}</div></details>`;
+  }
+
+  function renderSayAndList(step){
+    let html = '';
+    if(step.say) html += `<div class="say"><span class="lbl">🗣️ À dire aux enfants</span>${escapeHtml(step.say)}</div>`;
+    if(step.list) html += `<div class="card"><h3>Consignes</h3><ul style="margin:0;padding-left:18px;font-size:14px;line-height:1.7;font-weight:600;">${step.list.map(l=>`<li>${escapeHtml(l)}</li>`).join('')}</ul></div>`;
+    return html;
+  }
+
+  let timerHandle = null, timerLeft = 0, timerRunning = false;
+  function stopTimer(){ if(timerHandle){ clearInterval(timerHandle); timerHandle=null; } timerRunning=false; }
+  function formatT(s){ const m=Math.floor(s/60), r=s%60; return String(m).padStart(2,'0')+':'+String(r).padStart(2,'0'); }
+
+  function renderTimerBlock(seconds){
+    timerLeft = seconds;
+    return `<div class="card timerbox">
+      <h3>Minuteur</h3>
+      <div class="timerbig" id="timerDisp">${formatT(timerLeft)}</div>
+      <div class="timerbtns">
+        <button class="navbtn primary" id="timerStart" type="button">▶ Démarrer</button>
+        <button class="navbtn" id="timerReset" type="button">↺ Réinitialiser</button>
+      </div>
+    </div>`;
+  }
+  function wireTimer(seconds){
+    const disp = document.getElementById('timerDisp');
+    const startBtn = document.getElementById('timerStart');
+    const resetBtn = document.getElementById('timerReset');
+    if(!disp) return;
+    stopTimer();
+    timerLeft = seconds;
+    disp.textContent = formatT(timerLeft);
+    startBtn.addEventListener('click', () => {
+      if(timerRunning){ stopTimer(); startBtn.textContent = '▶ Démarrer'; return; }
+      timerRunning = true; startBtn.textContent = '⏸ Pause';
+      timerHandle = setInterval(() => {
+        timerLeft--;
+        if(timerLeft <= 0){ timerLeft = 0; disp.textContent = formatT(0); stopTimer(); startBtn.textContent = '▶ Démarrer'; beep(); return; }
+        disp.textContent = formatT(timerLeft);
+      }, 1000);
+    });
+    resetBtn.addEventListener('click', () => {
+      stopTimer(); timerLeft = seconds; disp.textContent = formatT(timerLeft); startBtn.textContent = '▶ Démarrer';
+    });
+  }
+
+  function render(){
+    const step = STEPS[idx];
+    document.getElementById('hStep').textContent = `Étape ${idx+1} / ${STEPS.length}`;
+    document.getElementById('progFill').style.width = Math.round((idx)/(STEPS.length-1)*100) + '%';
+    const dots = document.getElementById('dots');
+    dots.innerHTML = STEPS.map((_,i)=>`<i class="${i===idx?'on':''}"></i>`).join('');
+    document.getElementById('prevBtn').disabled = idx === 0;
+    const nextBtn = document.getElementById('nextBtn');
+    nextBtn.disabled = false;
+    nextBtn.textContent = idx === STEPS.length-1 ? 'Terminer ✓' : 'Suivant ▶';
+
+    const stage = document.getElementById('stage');
+    let html = '';
+
+    if(step.kind === 'title'){
+      html = `
+        <div class="stepicon">🏁</div>
+        <div class="steptitle">La Course des Liquides</div>
+        <div class="stepsub">Séance 9 · Les P'tits Chimistes · groupe de 15 (CP→CM2) · 60 minutes</div>
+        <div class="card"><h3>Ce que les enfants vont apprendre</h3>
+          <ul style="margin:0;padding-left:18px;font-size:14.5px;font-weight:600;line-height:1.7;">
+            <li>Les liquides ne coulent pas tous à la même vitesse (viscosité)</li>
+            <li>Le liquide le plus lourd va au fond, le plus léger flotte dessus (densité)</li>
+            <li>Épais ne veut pas dire lourd !</li>
+          </ul>
+        </div>
+        <div class="card"><h3>La démarche</h3>
+          <p style="margin:0;font-size:14.5px;font-weight:600;line-height:1.5;">Pour chaque expérience : « Je pense » (hypothèse) → « Je vois » (observation) → « Je comprends » (conclusion). Nouveauté : l'essai juste — pour comparer, on ne change qu'une seule chose à la fois.</p>
+        </div>
+        <div class="say" style="border-color:var(--good);"><span class="lbl" style="color:var(--good);">♻️ Presque zéro achat</span>Miel, huile et liquide vaisselle viennent de la cuisine. Gobelets, pâte à modeler et essuie-tout : déjà en stock.</div>
+        <div class="vocab"><span>Liquide</span><span>Viscosité</span><span>Densité</span><span>Couche</span><span>Essai juste</span><span>Hypothèse</span></div>
+        <button class="bigbtn" id="startBtn" type="button">C'est parti ▶</button>
+      `;
+    } else if(step.kind === 'info'){
+      html = `
+        <div class="stepicon">${step.icon}</div>
+        <div class="steptitle">${escapeHtml(step.title)}</div>
+        ${step.sub ? `<div class="stepsub">${escapeHtml(step.sub)}</div>` : ''}
+        ${renderSayAndList(step)}
+        ${step.timer ? renderTimerBlock(step.timer) : ''}
+        ${renderMemo(step)}
+      `;
+    } else if(step.kind === 'checklist'){
+      html = `
+        <div class="stepicon">${step.icon}</div>
+        <div class="steptitle">${escapeHtml(step.title)}</div>
+        ${step.sub ? `<div class="stepsub">${escapeHtml(step.sub)}</div>` : ''}
+        ${step.say ? `<div class="say"><span class="lbl">🗣️ À dire aux enfants</span>${escapeHtml(step.say)}</div>` : ''}
+        <div class="card"><h3>À cocher au fur et à mesure</h3>
+          <div class="checklist">
+            ${step.items.map((it,i)=>{
+              const key = idx+'-'+i;
+              const done = !!checklistState[key];
+              return `<div class="citem ${done?'done':''}" data-key="${key}"><span class="box">${done?'✓':''}</span><span class="txt">${escapeHtml(it)}</span></div>`;
+            }).join('')}
+          </div>
+        </div>
+        ${renderMemo(step)}
+      `;
+    } else if(step.kind === 'vote'){
+      const picked = voteCounts[idx];
+      html = `
+        <div class="stepicon">${step.icon}</div>
+        <div class="steptitle">${escapeHtml(step.title)}</div>
+        ${step.sub ? `<div class="stepsub">${escapeHtml(step.sub)}</div>` : ''}
+        <div class="say"><span class="lbl">🗣️ À dire aux enfants</span>${escapeHtml(step.say)}</div>
+        <div class="card">
+          <h3>Vote à main levée</h3>
+          <div class="vote">
+            ${step.options.map((o,i)=>`<button type="button" data-vote="${i}" class="${picked===i?'picked':''}">${escapeHtml(o)}</button>`).join('')}
+          </div>
+        </div>
+        ${step.note ? `<div class="say" style="border-color:var(--good);"><span class="lbl" style="color:var(--good);">💡 Astuce</span>${escapeHtml(step.note)}</div>` : ''}
+        ${renderMemo(step)}
+      `;
+    } else if(step.kind === 'timer'){
+      html = `
+        <div class="stepicon">${step.icon}</div>
+        <div class="steptitle">${escapeHtml(step.title)}</div>
+        ${step.sub ? `<div class="stepsub">${escapeHtml(step.sub)}</div>` : ''}
+        ${renderSayAndList(step)}
+        ${renderTimerBlock(step.seconds)}
+        ${renderMemo(step)}
+      `;
+    } else if(step.kind === 'retenir'){
+      html = `
+        <div class="stepicon">${step.icon}</div>
+        <div class="steptitle">${escapeHtml(step.title)}</div>
+        ${step.sub ? `<div class="stepsub">${escapeHtml(step.sub)}</div>` : ''}
+        ${step.say ? `<div class="say"><span class="lbl">🗣️ À dire aux enfants</span>${escapeHtml(step.say)}</div>` : ''}
+        <div class="retenir">
+          ${step.points.map((p,i)=>`<div class="r"><span class="n">${i+1}</span><span class="t">${escapeHtml(p.t)}<span class="p">${escapeHtml(p.p)}</span></span></div>`).join('')}
+        </div>
+        ${renderMemo(step)}
+      `;
+    } else if(step.kind === 'quiz'){
+      html = `
+        <div class="stepicon">${step.icon}</div>
+        <div class="steptitle">${escapeHtml(step.title)}</div>
+        ${step.sub ? `<div class="stepsub">${escapeHtml(step.sub)}</div>` : ''}
+        <div class="scoretag" id="scoreTag"></div>
+        <div id="quizList" style="display:flex;flex-direction:column;gap:18px;"></div>
+      `;
+    } else if(step.kind === 'vocabend'){
+      html = `
+        <div class="stepicon">${step.icon}</div>
+        <div class="steptitle">${escapeHtml(step.title)}</div>
+        <div class="stepsub">Vous êtes maintenant des champions des liquides !</div>
+        <div class="vocab"><span>Liquide</span><span>Viscosité</span><span>Densité</span><span>Couche</span><span>Essai juste</span><span>Hypothèse</span></div>
+      `;
+    } else if(step.kind === 'end'){
+      html = `
+        <div class="stepicon">${step.icon}</div>
+        <div class="steptitle">${escapeHtml(step.title)}</div>
+        <div class="card"><p style="margin:0;font-size:15px;font-weight:700;text-align:center;">${escapeHtml(step.teaser)}</p></div>
+      `;
+    }
+
+    stage.innerHTML = html;
+
+    if(step.kind === 'title'){
+      document.getElementById('startBtn').addEventListener('click', () => go(idx+1));
+    }
+    if(step.kind === 'checklist'){
+      stage.querySelectorAll('.citem').forEach(el => {
+        el.addEventListener('click', () => {
+          const key = el.dataset.key;
+          checklistState[key] = !checklistState[key];
+          el.classList.toggle('done', !!checklistState[key]);
+          el.querySelector('.box').textContent = checklistState[key] ? '✓' : '';
+        });
+      });
+    }
+    if(step.kind === 'vote'){
+      stage.querySelectorAll('[data-vote]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          voteCounts[idx] = parseInt(btn.dataset.vote,10);
+          stage.querySelectorAll('[data-vote]').forEach(b => b.classList.toggle('picked', b===btn));
+        });
+      });
+    }
+    if((step.kind === 'info' && step.timer) || step.kind === 'timer'){
+      wireTimer(step.kind==='timer' ? step.seconds : step.timer);
+    }
+    if(step.kind === 'quiz'){
+      renderQuiz(step);
+    }
+    wireVocab(stage);
+
+    saveStep();
+  }
+
+  function renderQuiz(step){
+    const list = document.getElementById('quizList');
+    function updateScore(){
+      const answered = quizState.filter(v=>v!==null).length;
+      const correct = quizState.filter((v,i)=>v===step.questions[i].correct).length;
+      document.getElementById('scoreTag').textContent = `Score : ${correct} / ${answered || step.questions.length} bonnes réponses`;
+    }
+    list.innerHTML = step.questions.map((q,qi) => `
+      <div class="card">
+        <div class="quizq">${qi+1}. ${escapeHtml(q.q)}</div>
+        <div class="quizopts" data-qi="${qi}">
+          ${q.options.map((o,oi)=>`<button type="button" class="qopt" data-oi="${oi}">${escapeHtml(o)}</button>`).join('')}
+        </div>
+        <div class="qexplain" id="explain-${qi}">${escapeHtml(q.explain)}</div>
+      </div>
+    `).join('');
+    step.questions.forEach((q, qi) => {
+      const group = list.querySelector(`.quizopts[data-qi="${qi}"]`);
+      const already = quizState[qi];
+      if(already !== null){
+        group.querySelectorAll('.qopt').forEach((b,oi) => {
+          b.disabled = true;
+          if(oi === q.correct) b.classList.add('correct');
+          if(oi === already && already !== q.correct) b.classList.add('wrong');
+        });
+        document.getElementById(`explain-${qi}`).classList.add('show');
+      }
+      group.querySelectorAll('.qopt').forEach((btn, oi) => {
+        btn.addEventListener('click', () => {
+          if(quizState[qi] !== null) return;
+          quizState[qi] = oi;
+          group.querySelectorAll('.qopt').forEach(b => b.disabled = true);
+          btn.classList.add(oi === q.correct ? 'correct' : 'wrong');
+          if(oi !== q.correct) group.children[q.correct].classList.add('correct');
+          document.getElementById(`explain-${qi}`).classList.add('show');
+          if(oi === q.correct) beep();
+          updateScore();
+        });
+      });
+    });
+    updateScore();
+  }
+
+  function go(n){
+    stopTimer();
+    closePopover();
+    idx = Math.max(0, Math.min(STEPS.length-1, n));
+    render();
+    document.getElementById('stage').scrollIntoView({block:'start'});
+    window.scrollTo(0,0);
+  }
+
+  document.getElementById('prevBtn').addEventListener('click', () => go(idx-1));
+  document.getElementById('nextBtn').addEventListener('click', () => {
+    if(idx === STEPS.length-1){ window.location.href = 'index.html'; return; }
+    go(idx+1);
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>

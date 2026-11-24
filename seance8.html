@@ -1,0 +1,547 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Guide Animateur — Le Fluide Magique</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:ital,wght@0,400;0,600;0,700;0,800;1,600&display=swap">
+<style>
+:root{
+  --paper:#FFF9F7; --paper-alt:#FBE9EE; --ink:#2B1017; --ink-soft:#6E4552; --ink-faint:#A98995;
+  --brand:#A30E44; --brand-ink:#FFF3F6; --brand-soft:#F6D3DE;
+  --good:#2F7D52; --good-bg:#E3F1E7; --warn:#A9670A; --warn-bg:#FAEED2; --bad:#B23B3B; --bad-bg:#FAE5E3;
+  --line:#F0D5DD; --card:#FFFFFF;
+  --shadow:0 1px 2px rgba(43,16,23,.05), 0 10px 24px rgba(43,16,23,.07);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#1B1114; --paper-alt:#241419; --ink:#F5E7EA; --ink-soft:#CBAAB4; --ink-faint:#87707A;
+    --brand:#F2839E; --brand-ink:#2B0E16; --brand-soft:#3B1B24;
+    --good:#79CB9C; --good-bg:#173423; --warn:#E9B75A; --warn-bg:#33260C; --bad:#E48A8A; --bad-bg:#3A1E1E;
+    --line:#3A2429; --card:#221519;
+    --shadow:0 1px 2px rgba(0,0,0,.4), 0 10px 26px rgba(0,0,0,.4);
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#1B1114; --paper-alt:#241419; --ink:#F5E7EA; --ink-soft:#CBAAB4; --ink-faint:#87707A;
+  --brand:#F2839E; --brand-ink:#2B0E16; --brand-soft:#3B1B24;
+  --good:#79CB9C; --good-bg:#173423; --warn:#E9B75A; --warn-bg:#33260C; --bad:#E48A8A; --bad-bg:#3A1E1E;
+  --line:#3A2429; --card:#221519;
+  --shadow:0 1px 2px rgba(0,0,0,.4), 0 10px 26px rgba(0,0,0,.4);
+}
+*{box-sizing:border-box;}
+html,body{height:100%;}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:'Nunito',Arial,sans-serif;display:flex;flex-direction:column;}
+h1,h2,h3{font-family:'Baloo 2',Georgia,serif;margin:0;}
+
+header{flex:none;display:flex;flex-direction:column;gap:8px;padding:14px 18px calc(10px + env(safe-area-inset-top,0px)) 18px;background:var(--brand);color:var(--brand-ink);}
+.hrow{display:flex;align-items:center;justify-content:space-between;gap:10px;}
+.hbrand{display:flex;align-items:center;gap:8px;font-weight:800;font-size:13px;text-transform:uppercase;letter-spacing:.6px;opacity:.92;}
+.hstep{font-weight:700;font-size:13px;opacity:.92;}
+.progress{height:6px;border-radius:4px;background:rgba(255,255,255,.28);overflow:hidden;}
+.progress > i{display:block;height:100%;background:#fff;border-radius:4px;transition:width .35s ease;}
+
+main{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;align-items:center;padding:22px 18px 28px;}
+.stage{width:100%;max-width:640px;display:flex;flex-direction:column;gap:16px;}
+
+.stepicon{font-size:44px;text-align:center;}
+.steptitle{font-size:clamp(22px,4vw,30px);font-weight:800;color:var(--brand);text-align:center;text-wrap:balance;}
+.stepsub{font-size:14px;color:var(--ink-soft);text-align:center;font-weight:600;}
+
+.say{background:var(--paper-alt);border-left:5px solid var(--brand);border-radius:0 12px 12px 0;padding:14px 16px;font-size:15.5px;font-weight:700;line-height:1.45;font-style:italic;color:var(--ink);}
+.say .lbl{display:block;font-style:normal;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;color:var(--brand);margin-bottom:5px;}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;box-shadow:var(--shadow);}
+.card h3{font-size:13px;font-weight:800;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.4px;margin-bottom:10px;}
+
+.checklist{display:flex;flex-direction:column;gap:2px;}
+.citem{display:flex;align-items:center;gap:10px;padding:9px 4px;border-radius:9px;cursor:pointer;font-weight:700;font-size:14.5px;}
+.citem:hover{background:var(--paper-alt);}
+.citem .box{flex:none;width:24px;height:24px;border-radius:7px;border:2px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:14px;transition:background .15s,border-color .15s;}
+.citem.done .box{background:var(--good);border-color:var(--good);color:#fff;}
+.citem.done span.txt{color:var(--ink-faint);text-decoration:line-through;}
+
+.timerbox{display:flex;flex-direction:column;align-items:center;gap:12px;}
+.timerbig{font-family:'Baloo 2',serif;font-weight:700;font-size:clamp(44px,12vw,64px);color:var(--brand);font-variant-numeric:tabular-nums;}
+.timerbtns{display:flex;gap:10px;}
+
+.quizq{font-size:16px;font-weight:800;text-align:center;margin-bottom:4px;}
+.quizopts{display:flex;flex-direction:column;gap:10px;}
+.qopt{font-family:inherit;font-weight:700;font-size:14.5px;text-align:left;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:13px 16px;cursor:pointer;transition:transform .08s, border-color .15s, background .15s;}
+.qopt:hover{transform:translateY(-1px);}
+.qopt.correct{background:var(--good-bg);border-color:var(--good);}
+.qopt.wrong{background:var(--bad-bg);border-color:var(--bad);}
+.qopt:disabled{cursor:default;}
+.qexplain{font-size:13.5px;font-weight:600;color:var(--ink-soft);background:var(--paper-alt);border-radius:10px;padding:11px 14px;display:none;}
+.qexplain.show{display:block;}
+
+.vote{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;}
+.vote button{font-family:inherit;font-weight:800;font-size:14px;border:2px solid var(--line);background:var(--card);border-radius:999px;padding:11px 20px;cursor:pointer;}
+.vote button.picked{background:var(--brand);color:var(--brand-ink);border-color:var(--brand);}
+
+.scoretag{align-self:center;font-family:'Baloo 2',serif;font-weight:700;font-size:18px;color:var(--brand);background:var(--paper-alt);border-radius:999px;padding:8px 18px;}
+
+.retenir{display:flex;flex-direction:column;gap:12px;}
+.retenir .r{display:flex;gap:14px;align-items:flex-start;background:var(--paper-alt);border-radius:12px;padding:14px 16px;}
+.retenir .r .n{flex:none;width:34px;height:34px;border-radius:50%;background:var(--brand);color:var(--brand-ink);display:flex;align-items:center;justify-content:center;font-family:'Baloo 2',serif;font-weight:700;font-size:17px;}
+.retenir .r .t{font-size:16px;font-weight:800;line-height:1.4;}
+.retenir .r .p{display:block;font-size:12.5px;font-weight:600;color:var(--ink-soft);margin-top:3px;}
+
+.vocab{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;}
+.vocab span{background:var(--paper-alt);border:1px solid var(--line);border-radius:999px;padding:7px 13px;font-weight:700;font-size:12.5px;color:var(--brand);cursor:pointer;}
+.vocab span:hover{border-color:var(--brand);}
+
+.popover-backdrop{position:fixed;inset:0;z-index:59;}
+.popover{position:fixed;z-index:60;width:260px;max-width:calc(100vw - 32px);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;box-shadow:var(--shadow);font-size:13px;font-weight:600;line-height:1.45;color:var(--ink);}
+.popover .term{display:block;font-family:'Baloo 2',serif;font-weight:700;color:var(--brand);font-size:14.5px;margin-bottom:4px;}
+
+.memo{border:1.5px dashed var(--line);border-radius:12px;overflow:hidden;background:var(--paper-alt);}
+.memo summary{cursor:pointer;padding:12px 14px;font-weight:800;font-size:12px;text-transform:uppercase;letter-spacing:.4px;color:var(--brand);list-style:none;display:flex;align-items:center;gap:7px;}
+.memo summary::-webkit-details-marker{display:none;}
+.memo summary::before{content:"▸";font-size:11px;transition:transform .15s;}
+.memo[open] summary::before{transform:rotate(90deg);}
+.memo .memobody{padding:0 14px 14px;font-size:13px;line-height:1.65;font-weight:600;color:var(--ink-soft);white-space:pre-line;}
+
+.bigbtn{align-self:center;font-family:'Baloo 2',serif;font-weight:700;font-size:16px;border:none;background:var(--brand);color:var(--brand-ink);border-radius:14px;padding:14px 30px;cursor:pointer;box-shadow:var(--shadow);}
+.bigbtn:active{transform:translateY(1px);}
+
+footer{flex:none;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 18px calc(12px + env(safe-area-inset-bottom,0px));background:var(--card);border-top:1px solid var(--line);}
+.navbtn{font-family:'Baloo 2',serif;font-weight:700;font-size:14.5px;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:12px 18px;cursor:pointer;}
+.navbtn.primary{background:var(--brand);color:var(--brand-ink);border-color:transparent;}
+.navbtn:disabled{opacity:.4;cursor:not-allowed;}
+.dots{display:flex;gap:5px;}
+.dots i{width:6px;height:6px;border-radius:50%;background:var(--line);}
+.dots i.on{background:var(--brand);}
+[hidden]{display:none!important;}
+</style>
+</head>
+<body>
+<header>
+  <div class="hrow">
+    <div class="hbrand">🧪 Les P'tits Chimistes</div>
+    <div class="hstep" id="hStep"></div>
+  </div>
+  <div class="progress"><i id="progFill"></i></div>
+</header>
+<main><div class="stage" id="stage"></div></main>
+<footer>
+  <button class="navbtn" id="prevBtn" type="button">◀ Précédent</button>
+  <div class="dots" id="dots"></div>
+  <button class="navbtn primary" id="nextBtn" type="button">Suivant ▶</button>
+</footer>
+
+<script>
+(function(){
+  const STEPS = [
+    { kind:"title" },
+    { kind:"info", icon:"⚠️", title:"Sécurité — à rappeler", say:"Aujourd'hui, on va mettre les mains dans une pâte très étrange ! On ne la goûte pas, on garde les mains au-dessus de la table, on ne lance rien et on ne se frotte pas les yeux avec les mains pleines de pâte. Et à la fin, attention : rien ne va dans l'évier !",
+      list:["On ne goûte pas, on ne met pas les doigts à la bouche","On garde les mains au-dessus de la barquette et de la table","On tape seulement dans SA barquette, sans éclabousser le voisin","On ne touche pas ses yeux avec les mains pleines de pâte","On essuie tout de suite ce qui tombe par terre : ça glisse !","Rien ne va dans l'évier : la pâte va à la poubelle"] },
+    { kind:"checklist", icon:"🧰", title:"Matériel à préparer", sub:"Un seul achat : la Maïzena !",
+      items:[
+        "🛒 Maïzena (fécule de maïs) : environ 2 kg (2 doses par binôme + la barquette de démonstration)",
+        "Eau du robinet dans 2 carafes ou bouteilles (1 dose par binôme)",
+        "♻️ Gobelets : 1 gobelet « doseur » par binôme + 1 gobelet d'eau par binôme pour l'expérience témoin",
+        "Barquettes en plastique ou gobelets larges : 1 par binôme + 1 pour la démonstration",
+        "1 cuillère en plastique par enfant",
+        "♻️ Essuie-tout : 1 rouleau, et un grand sac-poubelle ouvert près des tables",
+        "♻️ Torchons et éponges, feuilles + crayons pour la fiche « Je pense / Je vois / Je comprends »",
+        "Avant l'arrivée des enfants : protéger les tables (nappe plastique, sacs-poubelle ouverts ou journaux)",
+        "Avant l'arrivée des enfants : faire un mélange d'essai pour vérifier la texture"
+      ],
+      memo:"LA RÈGLE D'OR DU DOSAGE : 2 doses de Maïzena pour 1 dose d'eau.\n• Trop liquide ? On ajoute une pincée de Maïzena.\n• Trop sec, ça s'effrite ? On ajoute quelques gouttes d'eau.\n• Le bon mélange : quand on penche la barquette, il coule lentement ; quand on tape dessus, il est dur.\n\nPAS DE BARQUETTES ? Les 2 bacs des séances précédentes (2 groupes), des assiettes creuses ou des boîtes de glace vides.\n\nBINÔMES ET FICHE : les mains vont être pleines de pâte ! Dans chaque binôme, un enfant manipule pendant que l'autre est le « secrétaire » : il garde les mains propres et remplit la fiche. On échange les rôles à chaque défi.\n\nCOLORANT (facultatif) : quelques gouttes de colorant alimentaire dans l'eau rendent le mélange plus joli, mais ça peut tacher les mains et les vêtements.\n\nCETTE SÉANCE PROLONGE LA SÉANCE 7 : on a vu que l'air est un gaz. Aujourd'hui, on se demande ce qu'est un solide et un liquide… avec une matière qui n'arrive pas à choisir !" },
+    { kind:"info", icon:"🎯", title:"Ce qu'on va apprendre", sub:"0–4 min",
+      say:"Bienvenue chimistes ! La semaine dernière, on a prouvé que l'air existe, même invisible. Aujourd'hui, une nouvelle énigme : est-ce qu'une matière peut être à la fois solide ET liquide ? On va fabriquer un fluide magique… et chercher à le comprendre !",
+      list:["Rappel de la séance 7 : « L'air, c'est quoi ? » → un gaz, invisible, qui prend de la place","Poser la question : « C'est quoi un solide ? Un liquide ? Donnez-moi des exemples ! » — noter au tableau sans corriger","Construire ensemble : un solide garde sa forme (une pierre, un crayon) ; un liquide coule et prend la forme du récipient (l'eau, le jus)","Rappeler la méthode : « Je pense / Je vois / Je comprends » sur la fiche","Former les binômes : un manipulateur, un secrétaire (on échange à chaque défi)"],
+      timer:240,
+      memo:"IDÉES FRÉQUENTES CHEZ LES ENFANTS :\n• « Un solide, c'est dur » → souvent vrai, mais une éponge ou de la pâte à modeler sont molles et pourtant solides : elles gardent leur forme toutes seules.\n• « Un liquide, c'est mouillé » → c'est surtout quelque chose qui coule et qui prend la forme du récipient.\n• « Le sable, ça coule, c'est un liquide ? » → super question ! Le sable est fait de petits grains solides. Le fluide magique va justement montrer que des grains peuvent se comporter bizarrement…\n\nGARDER LES IDÉES AU TABLEAU : on y reviendra à la fin pour voir si le fluide magique rentre dans une case." },
+    { kind:"vote", icon:"🤔", title:"Le mystère du jour", sub:"4–8 min",
+      say:"Voici une poudre blanche : de la fécule de maïs, qu'on appelle aussi Maïzena. Touchez-la : elle crisse sous les doigts ! Je vais la mélanger avec de l'eau, puis taper dessus d'un coup sec avec mon doigt. À votre avis, ça va…",
+      options:["Éclabousser partout","Rester dur comme une pierre","Je ne sais pas"],
+      note:"Faites passer un peu de poudre sèche à toucher avant le vote. Il n'y a pas de mauvaise réponse à une hypothèse ! Compte les mains levées et clique sur l'option qui a le plus de votes. Chacun note son hypothèse dans la colonne « Je pense ».",
+      memo:"RÉPONSE RÉELLE : ça n'éclabousse pas ! La surface devient dure d'un coup, comme une pierre. Mais si on pose le doigt doucement, il s'enfonce comme dans de l'eau.\n\nLA POUDRE QUI CRISSE : frottée entre les doigts, la Maïzena fait un petit bruit, comme de la neige. C'est parce qu'elle est faite de grains minuscules qui frottent entre eux. Retenir ce mot : grains. Ce sont eux les héros de la séance.\n\nLa plupart des enfants (et des adultes !) votent « éclabousser ». C'est logique : d'habitude, un liquide éclabousse. On va vérifier." },
+    { kind:"checklist", icon:"🪄", title:"Démonstration guidée", sub:"8–12 min",
+      say:"Je verse l'eau petit à petit sur la Maïzena, et je mélange doucement… Regardez : ma cuillère avance bien. Maintenant, je mélange très vite… Oh ! La cuillère est bloquée ! Et maintenant, le moment de vérité : je tape d'un coup sec…",
+      items:["Verser 2 doses de Maïzena dans la barquette de démonstration","Ajouter 1 dose d'eau petit à petit, pas tout d'un coup","Mélanger lentement à la cuillère : ça tourne bien","Mélanger très vite : la cuillère se bloque !","Taper d'un coup sec du bout du doigt : pas d'éclaboussure, c'est dur","Pencher doucement la barquette : le mélange coule comme un liquide"],
+      memo:"CE QU'ON MONTRE : le même mélange se comporte comme un liquide quand on va doucement, et comme un solide quand on va vite ou fort. On répond au vote : qui avait dit « dur comme une pierre » ?\n\nLE NOM DU MÉLANGE : en anglais, on l'appelle « Oobleck ». Les scientifiques disent « fluide non-newtonien ». On peut l'appeler « fluide magique »… mais on va voir que ce n'est pas de la magie !\n\nSI LE MÉLANGE EST RATÉ DEVANT LES ENFANTS : c'est très bien ! On montre comment on corrige : trop liquide → une pincée de Maïzena ; trop sec → quelques gouttes d'eau. Ajuster, c'est le travail du chimiste." },
+    { kind:"timer", icon:"🥣", title:"Expérience 1 : on fabrique le fluide magique", sub:"12–19 min", seconds:420,
+      say:"À vous ! Dans chaque binôme : 2 doses de Maïzena dans la barquette, puis 1 dose d'eau, petit à petit. On mélange doucement avec les doigts. Si ça bloque, on ralentit !",
+      list:["Le secrétaire dose : 2 gobelets de Maïzena, puis 1 gobelet d'eau","Le manipulateur verse l'eau petit à petit et mélange doucement avec les doigts","Tester : mélanger vite, puis doucement → qu'est-ce qui change ?","Ajuster : trop liquide → une pincée de Maïzena ; trop sec → quelques gouttes d'eau","Échanger les rôles à mi-temps","Fiche : « Je vois… » (comment est la pâte ?)"],
+      memo:"L'INTERVENANT PASSE DE TABLE EN TABLE pour vérifier les textures. C'est l'étape où il y a le plus de ratés : la plupart du temps, il y a trop d'eau.\n\nLE TEST DE LA BONNE TEXTURE : quand on gratte la surface avec le doigt, elle semble sèche et craquelle ; quand on penche la barquette, ça coule lentement.\n\nSI UN ENFANT DIT « ÇA SE DISSOUT, COMME LE SUCRE ? » : non ! Rappel de la séance 5 : le sucre disparaît dans l'eau (il se dissout). La Maïzena, elle, reste en tout petits grains qui flottent dans l'eau sans disparaître. Si on laisse reposer longtemps, les grains finissent par tomber au fond.\n\nSI UN ENFANT A DU MAL À MÉLANGER : lui faire remarquer que plus il force, plus c'est dur ! C'est déjà une découverte." },
+    { kind:"timer", icon:"👊", title:"Défis 1 et 2 : le coup de poing et les sables mouvants", sub:"19–27 min", seconds:480,
+      say:"Défi 1 : tapez d'un coup sec sur la pâte, avec le doigt ou le poing. Est-ce que ça éclabousse ? Défi 2 : posez la main bien à plat, sans appuyer, et laissez-la s'enfoncer… Puis essayez de la retirer d'un coup ! Avant chaque défi, on écrit ce qu'on pense.",
+      list:["Avant chaque défi : le secrétaire note « Je pense… » sur la fiche","Défi 1 — Le coup de poing : taper d'un coup sec à la surface (dans sa barquette seulement !)","Observer : ça n'éclabousse pas, c'est dur comme de la pierre","Défi 2 — Les sables mouvants : poser la main à plat sans appuyer, la laisser s'enfoncer doucement","Retirer la main d'un coup sec : la pâte la retient ! Puis la retirer lentement : elle sort facilement","Échanger les rôles entre les deux défis, et remplir « Je vois / Je comprends »"],
+      memo:"CE QU'ON OBSERVE :\n• Défi 1 : la surface encaisse le choc sans éclabousser. Le doigt rebondit presque.\n• Défi 2 : la main s'enfonce doucement comme dans un liquide. Si on tire d'un coup, la pâte « s'accroche » ; si on tire lentement, la main ressort sans problème.\n\nLA QUESTION À POSER : « Qu'est-ce qui change entre les deux défis ? » → ce n'est pas la pâte qui change, c'est NOTRE geste : vite ou doucement, fort ou léger.\n\nLE LIEN AVEC LES SABLES MOUVANTS : si on se débat vite, on est retenu ; il faut bouger très lentement pour s'en sortir.\n\nATTENTION AUX GRANDS GESTES : on tape dans SA barquette, pas trop fort, pour ne pas la renverser." },
+    { kind:"timer", icon:"⚪", title:"Défis 3 et 4 : la boule magique et le dessin qui s'efface", sub:"27–35 min", seconds:480,
+      say:"Défi 3 : prenez une poignée de pâte et roulez-la très vite entre vos mains : une boule ! Maintenant, arrêtez de bouger et ouvrez les mains… Défi 4 : tracez un trait en appuyant fort avec le doigt. Regardez bien le trait !",
+      list:["Le secrétaire note « Je pense… » avant chaque défi","Défi 3 — La boule magique : rouler une poignée de pâte très vite entre les paumes → une boule solide se forme","Arrêter de bouger, ouvrir les mains : la boule fond et coule entre les doigts !","Défi 4 — Le dessin qui s'efface : tracer un trait en appuyant fort avec le doigt","Observer : le trait reste creusé une seconde… puis se referme tout seul","Échanger les rôles, et remplir « Je vois / Je comprends »"],
+      memo:"CE QU'ON OBSERVE :\n• Défi 3 : tant qu'on roule (on appuie, on bouge vite), la boule tient comme un solide. Dès qu'on arrête, elle redevient liquide et coule.\n• Défi 4 : le doigt qui appuie fort laisse un sillon « solide » ; quand on l'enlève, plus rien n'appuie, la pâte redevient liquide et le trou se rebouche.\n\nDÉFI BONUS (si un binôme a fini) : faire une boule et la passer à son binôme… Impossible ! Elle coule dès qu'on arrête de la rouler.\n\nRELANCER : « Alors, le fluide magique : solide ou liquide ? » → les deux ! Ça dépend de la force et de la vitesse de notre geste." },
+    { kind:"timer", icon:"💧", title:"Expérience témoin : et avec de l'eau ?", sub:"35–39 min", seconds:240,
+      say:"Un chimiste compare toujours ! Prenez votre gobelet d'eau. Tapez doucement la surface d'un doigt, puis un peu plus vite. Est-ce que l'eau devient dure, comme notre fluide magique ?",
+      list:["Chaque binôme a un gobelet d'eau : c'est le témoin","Taper doucement du bout du doigt à la surface de l'eau, puis plus vite (sans éclabousser le voisin !)","Observer : l'eau reste liquide, doucement comme vite","Comparer avec le fluide magique : qu'est-ce qui est différent ?","Fiche : « Je vois / Je comprends »"],
+      memo:"POURQUOI CE TÉMOIN : comme en séances 4 et 7, l'essai témoin permet de comparer. L'eau se comporte toujours pareil, quelle que soit la force : c'est un liquide « normal ». Les scientifiques disent un fluide newtonien (d'après Isaac Newton, un savant qui a étudié les forces).\n\nLE FLUIDE MAGIQUE, LUI, change de comportement selon la force : on dit qu'il est NON-newtonien. Pour les grands, on peut employer le mot ; pour les petits, « un liquide normal » et « un liquide bizarre » suffisent.\n\nLIEN AVEC LA PROCHAINE SÉANCE : les liquides « normaux » ne coulent pas tous à la même vitesse pour autant (le miel est plus lent que l'eau). Ce sera la grande course des liquides !" },
+    { kind:"info", icon:"🧽", title:"Rangement malin : jamais dans l'évier !", sub:"39–46 min",
+      say:"Avant de réfléchir, on nettoie… mais attention : le fluide magique ne va JAMAIS dans l'évier, sinon il bouche les tuyaux ! On le racle, on le jette à la poubelle, et on essuie à sec d'abord.",
+      list:["Racler le maximum de pâte à la cuillère ou à l'essuie-tout, directement dans le sac-poubelle","Astuce : si on racle vite, la pâte durcit et se décolle en bloc !","Frotter les mains l'une contre l'autre au-dessus de la poubelle, puis les essuyer à sec","Essuyer les barquettes à sec avec de l'essuie-tout","Seulement ensuite : rincer à grande eau quand il ne reste qu'une trace blanche","Essuyer les tables et le sol"],
+      timer:420,
+      memo:"POURQUOI PAS DANS L'ÉVIER ? La fécule de maïs ne se dissout pas : les grains tombent au fond des tuyaux et forment un bouchon compact, très difficile à enlever.\n\nPOURQUOI RANGER MAINTENANT ? Pour avoir les mains propres pendant l'explication, la fiche et le quiz.\n\nLES VÊTEMENTS : une fois sèche, la Maïzena part très bien au brossage. Pas de panique !\n\nGARDER LA BARQUETTE DE DÉMONSTRATION pour l'explication de l'étape suivante." },
+    { kind:"info", icon:"🧪", title:"Pourquoi ça marche ?", sub:"46–51 min",
+      say:"Imaginez que les grains de Maïzena sont des personnes dans un couloir rempli d'eau. Si tout le monde marche tranquillement, chacun glisse à côté des autres : ça coule, c'est un liquide. Mais si tout le monde court et pousse en même temps… tout le monde se coince ! Plus personne ne bouge : c'est dur, comme un solide.",
+      list:["Le mime de la foule (sans courir !) : 5-6 volontaires jouent les grains de maïs, devant une porte ou entre deux chaises","Ils passent un par un en marchant : ça passe, c'est le liquide","Ils essaient de passer tous en même temps : bouchon ! Plus rien ne bouge, c'est le solide","Mettre en commun les fiches : qu'est-ce qu'on pensait ? Qu'est-ce qu'on a vu ? Qu'est-ce qu'on a compris ?","Revenir au tableau du début : le fluide magique, c'est un solide ou un liquide ?","Redire les mots : solide, liquide, fluide, viscosité"],
+      timer:300,
+      memo:"L'EXPLICATION SIMPLE : la Maïzena est faite de grains minuscules, mélangés à l'eau sans se dissoudre. L'eau sert de « lubrifiant » entre les grains.\n• Doucement : les grains ont le temps de glisser les uns contre les autres → liquide.\n• Vite ou fort : l'eau est chassée d'entre les grains, ils frottent et se bloquent → solide, d'un coup.\n\nLE MOT « VISCOSITÉ » : c'est la difficulté qu'a un liquide à couler. L'eau a une petite viscosité (elle coule vite) ; le miel une grande (il coule lentement). Le fluide magique est spécial : sa viscosité augmente quand on le brusque.\n\nPOUR LES PLUS GRANDS : la Maïzena est de l'amidon, une matière faite de longues chaînes de sucre (glucose) qui ne se dissout pas dans l'eau froide. Le mélange est une suspension : des grains solides suspendus dans un liquide. Les scientifiques parlent de fluide non-newtonien rhéoépaississant : « qui s'épaissit quand on le brusque ».\n\nLE CONTRAIRE EXISTE : le ketchup devient plus liquide quand on secoue la bouteille ! C'est aussi un fluide non-newtonien, mais dans l'autre sens.\n\nANECDOTE : on peut courir sur une piscine remplie de fluide magique… mais si on s'arrête, on s'enfonce !" },
+    { kind:"retenir", icon:"📌", title:"Ce qu'on retient", sub:"51–54 min",
+      say:"Voilà ce qu'on a appris aujourd'hui. Je lis la phrase, et vous la redites avec vos mots !",
+      points:[
+        { t:"Un solide garde sa forme. Un liquide coule et prend la forme du récipient.", p:"Une pierre reste une pierre ; l'eau prend la forme du gobelet." },
+        { t:"Le fluide magique change selon notre geste.", p:"Doucement : il coule comme un liquide. Vite ou fort : il devient dur comme un solide." },
+        { t:"C'est à cause des grains de maïs : ils glissent… ou ils se bloquent.", p:"Comme une foule dans un couloir : en marchant ça passe, en se bousculant ça coince." }
+      ],
+      memo:"COMMENT FAIRE : lire une phrase, puis demander à 2-3 enfants de la reformuler avec leurs mots, sans regarder l'écran. Si un enfant la dit autrement mais juste, on valide !\n\nÀ LA FIN : demander « Qui pensait que ça allait éclabousser ? Qui a été surpris ? » C'est la preuve qu'on a appris quelque chose.\n\nLIEN AVEC LA MÉTHODE : « Je pense / Je vois / Je comprends » + l'essai témoin avec l'eau : c'est la démarche des scientifiques." },
+    { kind:"quiz", icon:"🎓", title:"Quiz des chercheurs", sub:"54–58 min · si le temps manque, on le fera la semaine prochaine",
+      questions:[
+        { q:"Si je tape d'un coup sec sur le fluide magique, il…", options:["Éclabousse partout","Devient dur comme un solide","Disparaît"], correct:1, explain:"Quand on va vite ou fort, les grains se bloquent : la surface devient dure et n'éclabousse pas." },
+        { q:"Si je pose doucement ma main sur le fluide magique, elle…", options:["Rebondit","S'enfonce comme dans un liquide","Reste collée pour toujours"], correct:1, explain:"Doucement, les grains ont le temps de glisser : le mélange se comporte comme un liquide." },
+        { q:"Pourquoi le fluide magique devient-il dur quand on va vite ?", options:["Parce que l'eau gèle","Parce que les grains de maïs se coincent les uns contre les autres","Parce que c'est de la magie"], correct:1, explain:"Comme une foule qui se bouscule : les grains n'ont plus le temps de glisser, ils se bloquent." },
+        { q:"L'eau du robinet, elle…", options:["Devient dure si on tape vite","Reste liquide, doucement comme vite","Se transforme en fluide magique"], correct:1, explain:"L'eau est un liquide « normal » : elle se comporte pareil quelle que soit la force. C'était notre témoin !" },
+        { q:"À la fin, où jette-t-on le fluide magique ?", options:["Dans l'évier","Dans les toilettes","À la poubelle"], correct:2, explain:"Jamais dans l'évier ni dans les toilettes : les grains bouchent les tuyaux. On le racle et on le jette à la poubelle." }
+      ] },
+    { kind:"info", icon:"💬", title:"Débrief", sub:"58–60 min",
+      say:"Au début, on se demandait si une matière pouvait être solide ET liquide. Alors ? … Oui ! Le fluide magique change selon notre geste. Et ce n'est pas de la magie : ce sont des grains qui glissent ou qui se bloquent !",
+      list:["Reprendre les 3 phrases de « Ce qu'on retient »","Demander à 2-3 enfants : « Qu'est-ce qui t'a le plus surpris ? »","Dernière vérification : tables, sol et mains propres"],
+      timer:120,
+      memo:"IDÉE POUR LA MAISON : « Avec un adulte, mélange 2 cuillères de Maïzena et 1 cuillère d'eau dans un bol. Refais le coup de poing et la boule magique, et raconte à tes parents l'histoire de la foule dans le couloir. Et rappelle-leur : jamais dans l'évier ! »" },
+    { kind:"vocabend", icon:"✅", title:"Séance terminée, bravo !" },
+    { kind:"end", icon:"🌽", title:"À bientôt les chercheurs !", teaser:"Bravo les P'tits Chimistes ! Aujourd'hui, vous avez découvert une matière à la fois solide et liquide. La prochaine fois : la grande course des liquides ! Qui va gagner : l'eau, l'huile ou le miel ?" }
+  ];
+
+  const STORAGE_KEY = 'fluideGuideStep';
+  let idx = 0;
+  try{ const s = parseInt(localStorage.getItem(STORAGE_KEY)||'',10); if(!isNaN(s) && s>=0 && s<STEPS.length) idx = s; }catch(e){}
+
+  let voteCounts = {};
+  let quizState = STEPS.find(s=>s.kind==='quiz') ? STEPS.find(s=>s.kind==='quiz').questions.map(()=>null) : [];
+  const checklistState = {};
+  let AC = null;
+  function beep(){
+    try{
+      AC = AC || new (window.AudioContext||window.webkitAudioContext)();
+      [0,0.18].forEach((d,i)=>{
+        const o=AC.createOscillator(), g=AC.createGain();
+        o.type='triangle'; o.frequency.value = i===0?880:1180;
+        const t=AC.currentTime+d;
+        g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(0.18,t+0.02); g.gain.exponentialRampToValueAtTime(0.0001,t+0.3);
+        o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t+0.32);
+      });
+    }catch(e){}
+  }
+
+  function saveStep(){ try{ localStorage.setItem(STORAGE_KEY, String(idx)); }catch(e){} }
+
+  function escapeHtml(s){ return String(s==null?'':s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+
+  const DEFINITIONS = {
+    "Solide":"Une matière qui garde sa forme toute seule, comme une pierre, un crayon ou une gomme.",
+    "Liquide":"Une matière qui coule et qui prend la forme du récipient, comme l'eau ou le jus.",
+    "Fluide":"Quelque chose qui peut couler : les liquides et les gaz (comme l'air) sont des fluides.",
+    "Viscosité":"La difficulté qu'a un liquide à couler. Le miel est très visqueux, l'eau très peu.",
+    "Non-newtonien":"Un fluide qui change de comportement selon la force qu'on met, comme le fluide magique : liquide doucement, dur quand on va vite.",
+    "Hypothèse":"Une idée qu'on propose avant de vérifier par l'expérience."
+  };
+  function closePopover(){
+    if(window._pop){ window._pop.backdrop.remove(); window._pop.pop.remove(); window._pop=null; }
+  }
+  function showPopover(anchor, term, def){
+    closePopover();
+    const backdrop = document.createElement('div');
+    backdrop.className = 'popover-backdrop';
+    backdrop.addEventListener('click', closePopover);
+    const pop = document.createElement('div');
+    pop.className = 'popover';
+    pop.innerHTML = `<span class="term">${escapeHtml(term)}</span>${escapeHtml(def)}`;
+    document.body.appendChild(backdrop);
+    document.body.appendChild(pop);
+    const r = anchor.getBoundingClientRect();
+    const pw = 260;
+    let left = Math.min(Math.max(16, r.left), window.innerWidth - pw - 16);
+    let top = r.bottom + 8;
+    if(top + 90 > window.innerHeight) top = Math.max(16, r.top - 90);
+    pop.style.left = left + 'px';
+    pop.style.top = top + 'px';
+    window._pop = {backdrop, pop};
+  }
+  function wireVocab(container){
+    container.querySelectorAll('.vocab span').forEach(el => {
+      el.addEventListener('click', (ev) => {
+        ev.stopPropagation();
+        const term = el.textContent;
+        const def = DEFINITIONS[term];
+        if(def) showPopover(el, term, def);
+      });
+    });
+  }
+
+  function renderMemo(step){
+    if(!step.memo) return '';
+    return `<details class="memo"><summary>🧠 Mémo tuteur — pour répondre aux questions</summary><div class="memobody">${escapeHtml(step.memo)}</div></details>`;
+  }
+
+  function renderSayAndList(step){
+    let html = '';
+    if(step.say) html += `<div class="say"><span class="lbl">🗣️ À dire aux enfants</span>${escapeHtml(step.say)}</div>`;
+    if(step.list) html += `<div class="card"><h3>Consignes</h3><ul style="margin:0;padding-left:18px;font-size:14px;line-height:1.7;font-weight:600;">${step.list.map(l=>`<li>${escapeHtml(l)}</li>`).join('')}</ul></div>`;
+    return html;
+  }
+
+  let timerHandle = null, timerLeft = 0, timerRunning = false;
+  function stopTimer(){ if(timerHandle){ clearInterval(timerHandle); timerHandle=null; } timerRunning=false; }
+  function formatT(s){ const m=Math.floor(s/60), r=s%60; return String(m).padStart(2,'0')+':'+String(r).padStart(2,'0'); }
+
+  function renderTimerBlock(seconds){
+    timerLeft = seconds;
+    return `<div class="card timerbox">
+      <h3>Minuteur</h3>
+      <div class="timerbig" id="timerDisp">${formatT(timerLeft)}</div>
+      <div class="timerbtns">
+        <button class="navbtn primary" id="timerStart" type="button">▶ Démarrer</button>
+        <button class="navbtn" id="timerReset" type="button">↺ Réinitialiser</button>
+      </div>
+    </div>`;
+  }
+  function wireTimer(seconds){
+    const disp = document.getElementById('timerDisp');
+    const startBtn = document.getElementById('timerStart');
+    const resetBtn = document.getElementById('timerReset');
+    if(!disp) return;
+    stopTimer();
+    timerLeft = seconds;
+    disp.textContent = formatT(timerLeft);
+    startBtn.addEventListener('click', () => {
+      if(timerRunning){ stopTimer(); startBtn.textContent = '▶ Démarrer'; return; }
+      timerRunning = true; startBtn.textContent = '⏸ Pause';
+      timerHandle = setInterval(() => {
+        timerLeft--;
+        if(timerLeft <= 0){ timerLeft = 0; disp.textContent = formatT(0); stopTimer(); startBtn.textContent = '▶ Démarrer'; beep(); return; }
+        disp.textContent = formatT(timerLeft);
+      }, 1000);
+    });
+    resetBtn.addEventListener('click', () => {
+      stopTimer(); timerLeft = seconds; disp.textContent = formatT(timerLeft); startBtn.textContent = '▶ Démarrer';
+    });
+  }
+
+  function render(){
+    const step = STEPS[idx];
+    document.getElementById('hStep').textContent = `Étape ${idx+1} / ${STEPS.length}`;
+    document.getElementById('progFill').style.width = Math.round((idx)/(STEPS.length-1)*100) + '%';
+    const dots = document.getElementById('dots');
+    dots.innerHTML = STEPS.map((_,i)=>`<i class="${i===idx?'on':''}"></i>`).join('');
+    document.getElementById('prevBtn').disabled = idx === 0;
+    const nextBtn = document.getElementById('nextBtn');
+    nextBtn.disabled = false;
+    nextBtn.textContent = idx === STEPS.length-1 ? 'Terminer ✓' : 'Suivant ▶';
+
+    const stage = document.getElementById('stage');
+    let html = '';
+
+    if(step.kind === 'title'){
+      html = `
+        <div class="stepicon">🌽</div>
+        <div class="steptitle">Le Fluide Magique</div>
+        <div class="stepsub">Séance 8 · Les P'tits Chimistes · groupe de 15 (CP→CM2) · 60 minutes</div>
+        <div class="card"><h3>Ce que les enfants vont apprendre</h3>
+          <ul style="margin:0;padding-left:18px;font-size:14.5px;font-weight:600;line-height:1.7;">
+            <li>Un solide garde sa forme, un liquide coule</li>
+            <li>Le fluide magique est liquide quand on va doucement, solide quand on va vite</li>
+            <li>Les grains de maïs glissent… ou se bloquent, comme une foule</li>
+          </ul>
+        </div>
+        <div class="card"><h3>La démarche</h3>
+          <p style="margin:0;font-size:14.5px;font-weight:600;line-height:1.5;">Pour chaque défi : « Je pense » (hypothèse) → « Je vois » (observation) → « Je comprends » (conclusion). En binôme : un enfant manipule, l'autre est le secrétaire qui garde les mains propres et remplit la fiche ; on échange à chaque défi. On termine par un essai témoin avec de l'eau.</p>
+        </div>
+        <div class="say" style="border-color:var(--warn);"><span class="lbl" style="color:var(--warn);">🛒 Un seul achat</span>La Maïzena (environ 2 kg). Gobelets, essuie-tout, bacs et feuilles pour la fiche : déjà en stock.</div>
+        <div class="vocab"><span>Solide</span><span>Liquide</span><span>Fluide</span><span>Viscosité</span><span>Non-newtonien</span><span>Hypothèse</span></div>
+        <button class="bigbtn" id="startBtn" type="button">C'est parti ▶</button>
+      `;
+    } else if(step.kind === 'info'){
+      html = `
+        <div class="stepicon">${step.icon}</div>
+        <div class="steptitle">${escapeHtml(step.title)}</div>
+        ${step.sub ? `<div class="stepsub">${escapeHtml(step.sub)}</div>` : ''}
+        ${renderSayAndList(step)}
+        ${step.timer ? renderTimerBlock(step.timer) : ''}
+        ${renderMemo(step)}
+      `;
+    } else if(step.kind === 'checklist'){
+      html = `
+        <div class="stepicon">${step.icon}</div>
+        <div class="steptitle">${escapeHtml(step.title)}</div>
+        ${step.sub ? `<div class="stepsub">${escapeHtml(step.sub)}</div>` : ''}
+        ${step.say ? `<div class="say"><span class="lbl">🗣️ À dire aux enfants</span>${escapeHtml(step.say)}</div>` : ''}
+        <div class="card"><h3>À cocher au fur et à mesure</h3>
+          <div class="checklist">
+            ${step.items.map((it,i)=>{
+              const key = idx+'-'+i;
+              const done = !!checklistState[key];
+              return `<div class="citem ${done?'done':''}" data-key="${key}"><span class="box">${done?'✓':''}</span><span class="txt">${escapeHtml(it)}</span></div>`;
+            }).join('')}
+          </div>
+        </div>
+        ${renderMemo(step)}
+      `;
+    } else if(step.kind === 'vote'){
+      const picked = voteCounts[idx];
+      html = `
+        <div class="stepicon">${step.icon}</div>
+        <div class="steptitle">${escapeHtml(step.title)}</div>
+        ${step.sub ? `<div class="stepsub">${escapeHtml(step.sub)}</div>` : ''}
+        <div class="say"><span class="lbl">🗣️ À dire aux enfants</span>${escapeHtml(step.say)}</div>
+        <div class="card">
+          <h3>Vote à main levée</h3>
+          <div class="vote">
+            ${step.options.map((o,i)=>`<button type="button" data-vote="${i}" class="${picked===i?'picked':''}">${escapeHtml(o)}</button>`).join('')}
+          </div>
+        </div>
+        ${step.note ? `<div class="say" style="border-color:var(--good);"><span class="lbl" style="color:var(--good);">💡 Astuce</span>${escapeHtml(step.note)}</div>` : ''}
+        ${renderMemo(step)}
+      `;
+    } else if(step.kind === 'timer'){
+      html = `
+        <div class="stepicon">${step.icon}</div>
+        <div class="steptitle">${escapeHtml(step.title)}</div>
+        ${step.sub ? `<div class="stepsub">${escapeHtml(step.sub)}</div>` : ''}
+        ${renderSayAndList(step)}
+        ${renderTimerBlock(step.seconds)}
+        ${renderMemo(step)}
+      `;
+    } else if(step.kind === 'retenir'){
+      html = `
+        <div class="stepicon">${step.icon}</div>
+        <div class="steptitle">${escapeHtml(step.title)}</div>
+        ${step.sub ? `<div class="stepsub">${escapeHtml(step.sub)}</div>` : ''}
+        ${step.say ? `<div class="say"><span class="lbl">🗣️ À dire aux enfants</span>${escapeHtml(step.say)}</div>` : ''}
+        <div class="retenir">
+          ${step.points.map((p,i)=>`<div class="r"><span class="n">${i+1}</span><span class="t">${escapeHtml(p.t)}<span class="p">${escapeHtml(p.p)}</span></span></div>`).join('')}
+        </div>
+        ${renderMemo(step)}
+      `;
+    } else if(step.kind === 'quiz'){
+      html = `
+        <div class="stepicon">${step.icon}</div>
+        <div class="steptitle">${escapeHtml(step.title)}</div>
+        ${step.sub ? `<div class="stepsub">${escapeHtml(step.sub)}</div>` : ''}
+        <div class="scoretag" id="scoreTag"></div>
+        <div id="quizList" style="display:flex;flex-direction:column;gap:18px;"></div>
+      `;
+    } else if(step.kind === 'vocabend'){
+      html = `
+        <div class="stepicon">${step.icon}</div>
+        <div class="steptitle">${escapeHtml(step.title)}</div>
+        <div class="stepsub">Vous êtes maintenant des experts du fluide magique !</div>
+        <div class="vocab"><span>Solide</span><span>Liquide</span><span>Fluide</span><span>Viscosité</span><span>Non-newtonien</span><span>Hypothèse</span></div>
+      `;
+    } else if(step.kind === 'end'){
+      html = `
+        <div class="stepicon">${step.icon}</div>
+        <div class="steptitle">${escapeHtml(step.title)}</div>
+        <div class="card"><p style="margin:0;font-size:15px;font-weight:700;text-align:center;">${escapeHtml(step.teaser)}</p></div>
+      `;
+    }
+
+    stage.innerHTML = html;
+
+    if(step.kind === 'title'){
+      document.getElementById('startBtn').addEventListener('click', () => go(idx+1));
+    }
+    if(step.kind === 'checklist'){
+      stage.querySelectorAll('.citem').forEach(el => {
+        el.addEventListener('click', () => {
+          const key = el.dataset.key;
+          checklistState[key] = !checklistState[key];
+          el.classList.toggle('done', !!checklistState[key]);
+          el.querySelector('.box').textContent = checklistState[key] ? '✓' : '';
+        });
+      });
+    }
+    if(step.kind === 'vote'){
+      stage.querySelectorAll('[data-vote]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          voteCounts[idx] = parseInt(btn.dataset.vote,10);
+          stage.querySelectorAll('[data-vote]').forEach(b => b.classList.toggle('picked', b===btn));
+        });
+      });
+    }
+    if((step.kind === 'info' && step.timer) || step.kind === 'timer'){
+      wireTimer(step.kind==='timer' ? step.seconds : step.timer);
+    }
+    if(step.kind === 'quiz'){
+      renderQuiz(step);
+    }
+    wireVocab(stage);
+
+    saveStep();
+  }
+
+  function renderQuiz(step){
+    const list = document.getElementById('quizList');
+    function updateScore(){
+      const answered = quizState.filter(v=>v!==null).length;
+      const correct = quizState.filter((v,i)=>v===step.questions[i].correct).length;
+      document.getElementById('scoreTag').textContent = `Score : ${correct} / ${answered || step.questions.length} bonnes réponses`;
+    }
+    list.innerHTML = step.questions.map((q,qi) => `
+      <div class="card">
+        <div class="quizq">${qi+1}. ${escapeHtml(q.q)}</div>
+        <div class="quizopts" data-qi="${qi}">
+          ${q.options.map((o,oi)=>`<button type="button" class="qopt" data-oi="${oi}">${escapeHtml(o)}</button>`).join('')}
+        </div>
+        <div class="qexplain" id="explain-${qi}">${escapeHtml(q.explain)}</div>
+      </div>
+    `).join('');
+    step.questions.forEach((q, qi) => {
+      const group = list.querySelector(`.quizopts[data-qi="${qi}"]`);
+      const already = quizState[qi];
+      if(already !== null){
+        group.querySelectorAll('.qopt').forEach((b,oi) => {
+          b.disabled = true;
+          if(oi === q.correct) b.classList.add('correct');
+          if(oi === already && already !== q.correct) b.classList.add('wrong');
+        });
+        document.getElementById(`explain-${qi}`).classList.add('show');
+      }
+      group.querySelectorAll('.qopt').forEach((btn, oi) => {
+        btn.addEventListener('click', () => {
+          if(quizState[qi] !== null) return;
+          quizState[qi] = oi;
+          group.querySelectorAll('.qopt').forEach(b => b.disabled = true);
+          btn.classList.add(oi === q.correct ? 'correct' : 'wrong');
+          if(oi !== q.correct) group.children[q.correct].classList.add('correct');
+          document.getElementById(`explain-${qi}`).classList.add('show');
+          if(oi === q.correct) beep();
+          updateScore();
+        });
+      });
+    });
+    updateScore();
+  }
+
+  function go(n){
+    stopTimer();
+    closePopover();
+    idx = Math.max(0, Math.min(STEPS.length-1, n));
+    render();
+    document.getElementById('stage').scrollIntoView({block:'start'});
+    window.scrollTo(0,0);
+  }
+
+  document.getElementById('prevBtn').addEventListener('click', () => go(idx-1));
+  document.getElementById('nextBtn').addEventListener('click', () => {
+    if(idx === STEPS.length-1){ window.location.href = 'index.html'; return; }
+    go(idx+1);
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
