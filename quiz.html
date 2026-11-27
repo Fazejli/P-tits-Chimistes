@@ -1,0 +1,1019 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Le Grand Quiz — Les P'tits Chimistes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:ital,wght@0,400;0,600;0,700;0,800;1,600&display=swap">
+<style>
+:root{
+  --paper:#FFF9F7; --paper-alt:#FBE9EE; --ink:#2B1017; --ink-soft:#6E4552; --ink-faint:#A98995;
+  --brand:#A30E44; --brand-ink:#FFF3F6; --brand-soft:#F6D3DE;
+  --good:#2F7D52; --good-bg:#E3F1E7; --bad:#B8352A; --bad-bg:#FBE4E1; --warn:#9A6500; --warn-bg:#FFF1D6;
+  --line:#F0D5DD; --card:#FFFFFF;
+  --shadow:0 1px 2px rgba(43,16,23,.05), 0 10px 24px rgba(43,16,23,.07);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#1B1114; --paper-alt:#241419; --ink:#F5E7EA; --ink-soft:#CBAAB4; --ink-faint:#87707A;
+    --brand:#F2839E; --brand-ink:#2B0E16; --brand-soft:#3B1B24;
+    --good:#79CB9C; --good-bg:#173423; --bad:#F08A7E; --bad-bg:#3A1B18; --warn:#F2C46B; --warn-bg:#3A2E14;
+    --line:#3A2429; --card:#221519;
+    --shadow:0 1px 2px rgba(0,0,0,.4), 0 10px 26px rgba(0,0,0,.4);
+  }
+}
+*{box-sizing:border-box;}
+[hidden]{display:none!important;}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:'Nunito',Arial,sans-serif;min-height:100vh;}
+h1,h2,h3{font-family:'Baloo 2',Georgia,serif;margin:0;}
+button{font-family:inherit;cursor:pointer;color:inherit;}
+button:disabled{cursor:default;}
+
+/* ---------- barre du haut ---------- */
+.top{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:10px;padding:12px 20px;background:var(--card);border-bottom:1px solid var(--line);}
+.top .back{color:var(--brand);text-decoration:none;font-weight:800;font-size:14px;white-space:nowrap;}
+.top .ttl{flex:1;min-width:0;font-family:'Baloo 2',serif;font-weight:800;font-size:19px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.pill{border:1px solid var(--line);background:var(--paper-alt);border-radius:999px;padding:7px 13px;font-weight:800;font-size:13.5px;white-space:nowrap;}
+.pill:hover{border-color:var(--brand);}
+.clock{font-variant-numeric:tabular-nums;}
+.clock.low{color:var(--bad);border-color:var(--bad);}
+.clock.paused{opacity:.6;}
+
+.screen{display:none;} .screen.on{display:block;}
+.wrap{max-width:1180px;margin:0 auto;padding:26px 20px 60px;}
+
+/* ---------- accueil / réglages ---------- */
+.setup{max-width:840px;display:flex;flex-direction:column;gap:18px;}
+.hero{display:flex;flex-direction:column;gap:8px;}
+.hero .eyebrow{font-weight:800;font-size:12.5px;text-transform:uppercase;letter-spacing:1.2px;color:var(--brand);}
+.hero h1{font-size:clamp(28px,5vw,40px);font-weight:800;}
+.hero p{margin:0;font-size:15px;color:var(--ink-soft);font-weight:600;max-width:62ch;}
+.center{text-align:center;align-items:center;}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px 22px;box-shadow:var(--shadow);}
+.panel h2{font-size:20px;font-weight:700;}
+.panel .sub{font-size:13.5px;color:var(--ink-soft);font-weight:600;margin:2px 0 14px;}
+.names{display:grid;grid-template-columns:repeat(auto-fill,minmax(185px,1fr));gap:10px;}
+.namefield{display:flex;align-items:center;gap:8px;background:var(--paper);border:1.5px solid var(--line);border-radius:12px;padding:4px 4px 4px 6px;}
+.namefield:focus-within{border-color:var(--brand);}
+.namefield input{flex:1;min-width:0;border:0;background:transparent;font:inherit;font-weight:700;font-size:15.5px;color:var(--ink);padding:8px 0;outline:none;}
+.namefield input::placeholder{color:var(--ink-faint);font-weight:600;}
+.namefield .rm{border:0;background:none;color:var(--ink-faint);font-size:15px;padding:6px 8px;border-radius:8px;}
+.namefield .rm:hover{color:var(--bad);background:var(--bad-bg);}
+.av{flex:none;width:28px;height:28px;border-radius:50%;color:#fff;font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center;}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px;}
+.addbtn{border:1.5px dashed var(--brand);background:transparent;color:var(--brand);border-radius:12px;padding:10px 16px;font-weight:800;font-size:14px;}
+.addbtn:hover{background:var(--brand-soft);}
+.count{margin-left:auto;font-weight:800;font-size:13.5px;color:var(--ink-soft);}
+.ghost{background:transparent;border:1px solid var(--line);color:var(--ink-soft);border-radius:12px;padding:10px 14px;font-weight:800;font-size:14px;}
+.ghost:hover{border-color:var(--brand);color:var(--brand);}
+.setrow{display:flex;gap:14px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line);}
+.setrow:first-of-type{border-top:0;}
+.setrow .lab{flex:none;width:130px;font-weight:800;font-size:14px;padding-top:7px;}
+.chips{display:flex;flex-wrap:wrap;gap:7px;}
+.tog{border:1.5px solid var(--line);background:var(--paper);border-radius:999px;padding:6px 12px;font-weight:700;font-size:13.5px;color:var(--ink-soft);}
+.tog.on{background:var(--brand);border-color:var(--brand);color:var(--brand-ink);}
+.err{color:var(--bad);font-weight:800;font-size:14px;min-height:1px;}
+.big{background:var(--brand);color:var(--brand-ink);border:0;border-radius:14px;padding:15px 24px;font-weight:800;font-size:18px;box-shadow:0 6px 16px rgba(163,14,68,.25);transition:transform .1s;}
+.big:hover{transform:translateY(-1px);}
+.big:active{transform:translateY(1px);}
+.go{align-self:center;font-size:20px;padding:16px 34px;}
+.resume{border-color:var(--brand);background:var(--brand-soft);display:flex;align-items:center;gap:14px;flex-wrap:wrap;}
+.resume .txt{flex:1;min-width:220px;font-weight:700;}
+
+/* ---------- jeu ---------- */
+.game{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:20px;align-items:start;}
+@media (max-width:900px){.game{grid-template-columns:1fr;}}
+.qcard{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:24px 26px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:18px;}
+.qmeta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.badge{background:var(--brand-soft);color:var(--brand);font-weight:800;font-size:12.5px;padding:5px 11px;border-radius:999px;}
+.badge.hard{background:var(--warn-bg);color:var(--warn);}
+.prog{margin-left:auto;font-weight:800;color:var(--ink-faint);font-size:13px;}
+.qline{display:flex;gap:14px;align-items:flex-start;}
+.qtext{flex:1;font-family:'Baloo 2',serif;font-weight:700;font-size:clamp(23px,3vw,34px);line-height:1.2;}
+.qtext .tf{display:block;font-family:'Nunito',sans-serif;font-size:14px;font-weight:800;text-transform:uppercase;letter-spacing:1px;color:var(--brand);margin-bottom:2px;}
+.speak{flex:none;width:46px;height:46px;border-radius:14px;border:1px solid var(--line);background:var(--paper-alt);font-size:20px;}
+.speak:hover{border-color:var(--brand);}
+.options{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+@media (max-width:600px){.options{grid-template-columns:1fr;}}
+.opt{display:flex;align-items:center;gap:12px;text-align:left;background:var(--paper);border:2px solid var(--line);border-radius:16px;padding:14px 16px;font-weight:700;font-size:clamp(16px,1.7vw,20px);line-height:1.25;transition:transform .12s,border-color .12s,opacity .2s;}
+.opt .l{flex:none;width:34px;height:34px;border-radius:10px;background:var(--brand);color:var(--brand-ink);font-family:'Baloo 2',serif;font-weight:800;font-size:18px;display:flex;align-items:center;justify-content:center;}
+.opt .e{flex:none;font-size:30px;line-height:1;}
+.opt:not(:disabled):hover{border-color:var(--brand);transform:translateY(-2px);}
+.options.locked .opt:not(.correct):not(.wrong){opacity:.6;}
+.opt.wrong{border-color:var(--bad);background:var(--bad-bg);opacity:.55;}
+.opt.wrong .t{text-decoration:line-through;}
+.opt.wrong .l{background:var(--bad);color:#fff;}
+.opt.correct{border-color:var(--good);background:var(--good-bg);opacity:1;}
+.opt.correct .l{background:var(--good);color:#fff;}
+.opt.pop{animation:pop .45s ease;}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.05)}100%{transform:scale(1)}}
+
+.turn{display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:var(--paper-alt);border-radius:18px;padding:14px 18px;min-height:84px;}
+.turn .who{flex:1;min-width:180px;}
+.turn .who small{display:block;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:1px;color:var(--ink-faint);}
+.turn .who .name{font-family:'Baloo 2',serif;font-weight:800;font-size:clamp(28px,3.6vw,42px);color:var(--brand);line-height:1.1;}
+.turn .who .name.spin{color:var(--ink-soft);}
+.turn .who .name.none{color:var(--ink-faint);}
+.turn .hint{font-size:13px;font-weight:700;color:var(--ink-soft);}
+.turn .btns{display:flex;gap:8px;flex-wrap:wrap;align-items:center;}
+.feedback{border-radius:16px;padding:14px 18px;font-weight:800;font-size:17px;}
+.feedback.good{background:var(--good-bg);color:var(--good);}
+.feedback.bad{background:var(--bad-bg);color:var(--bad);}
+.feedback.info{background:var(--paper-alt);color:var(--ink);}
+.feedback .x{display:block;color:var(--ink);font-weight:600;margin-top:6px;font-size:16px;line-height:1.4;}
+.actions{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;}
+.timeup{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:var(--warn-bg);color:var(--warn);border-radius:14px;padding:12px 16px;font-weight:800;}
+.timeup span{flex:1;}
+
+.board{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;box-shadow:var(--shadow);position:sticky;top:76px;}
+.board .head{display:flex;align-items:center;gap:8px;margin-bottom:4px;}
+.board h3{flex:1;font-size:19px;font-weight:700;}
+.board .help{font-size:12px;font-weight:700;color:var(--ink-faint);margin:0 0 10px;}
+.edbtn{border:1px solid var(--line);background:var(--paper-alt);border-radius:10px;padding:5px 10px;font-weight:800;font-size:12.5px;}
+.board.editing .edbtn{background:var(--brand);border-color:var(--brand);color:var(--brand-ink);}
+.kids{display:flex;flex-direction:column;gap:4px;}
+.kid{display:flex;align-items:center;gap:10px;padding:7px 9px;border-radius:12px;border:2px solid transparent;cursor:pointer;transition:background .1s,opacity .2s;}
+.kid:hover{background:var(--paper-alt);}
+.board.editing .kid{cursor:default;}
+.kid.cur,.kid.flash{border-color:var(--brand);background:var(--brand-soft);}
+.kid.tried{opacity:.4;}
+.kid .nm{flex:1;min-width:0;font-weight:800;font-size:15.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.kid .pts{font-family:'Baloo 2',serif;font-weight:800;font-size:22px;color:var(--brand);min-width:26px;text-align:right;}
+.kid .pts.bump{animation:pop .5s ease;}
+.kid .ed{display:none;gap:4px;}
+.board.editing .kid .ed{display:flex;}
+.mini{width:28px;height:28px;border-radius:8px;border:1px solid var(--line);background:var(--paper);font-weight:800;font-size:15px;padding:0;}
+.mini:hover{border-color:var(--brand);}
+.mini.del:hover{border-color:var(--bad);color:var(--bad);}
+.addrow{display:none;gap:6px;margin-top:10px;}
+.board.editing .addrow{display:flex;}
+.addrow input{flex:1;min-width:0;border:1.5px solid var(--line);background:var(--paper);border-radius:10px;padding:8px 10px;font:inherit;font-weight:700;color:var(--ink);outline:none;}
+.addrow input:focus{border-color:var(--brand);}
+.addrow button{border:0;background:var(--brand);color:var(--brand-ink);border-radius:10px;padding:0 12px;font-weight:800;}
+.keys{margin-top:12px;font-size:11.5px;color:var(--ink-faint);font-weight:700;line-height:1.5;}
+kbd{font-family:inherit;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:0 5px;background:var(--paper);}
+
+/* ---------- fin ---------- */
+.end{max-width:860px;display:flex;flex-direction:column;gap:20px;}
+.podium{display:flex;align-items:flex-end;justify-content:center;gap:14px;margin-top:10px;}
+.step{display:flex;flex-direction:column;align-items:center;gap:6px;width:min(170px,30vw);}
+.step .medal{font-size:38px;}
+.step .nm{font-family:'Baloo 2',serif;font-weight:800;font-size:clamp(18px,2.6vw,26px);text-align:center;line-height:1.1;word-break:break-word;}
+.step .pt{font-weight:800;color:var(--ink-soft);font-size:14px;}
+.step .block{width:100%;border-radius:16px 16px 0 0;background:var(--brand);color:var(--brand-ink);display:flex;justify-content:center;padding-top:10px;font-family:'Baloo 2',serif;font-weight:800;font-size:36px;}
+.step.p1 .block{height:170px;} .step.p2 .block{height:125px;opacity:.85;} .step.p3 .block{height:95px;opacity:.7;}
+.rank{display:flex;align-items:center;gap:12px;padding:9px 6px;border-top:1px solid var(--line);}
+.rank:first-of-type{border-top:0;}
+.rank .r{width:30px;text-align:center;font-family:'Baloo 2',serif;font-weight:800;font-size:18px;color:var(--ink-faint);}
+.rank .nm{flex:1;font-weight:800;font-size:16px;}
+.rank .s{font-family:'Baloo 2',serif;font-weight:800;font-size:20px;color:var(--brand);}
+.endbtns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;}
+
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:50;}
+footer{text-align:center;font-size:11.5px;color:var(--ink-faint);font-weight:700;letter-spacing:.3px;padding:0 0 30px;}
+</style>
+</head>
+<body>
+
+<div class="top">
+  <a class="back" href="index.html">← Guides</a>
+  <div class="ttl">🏆 Le Grand Quiz</div>
+  <button class="pill clock" id="clock" data-act="clock" title="Mettre en pause / reprendre le chrono" hidden>⏱ 40:00</button>
+  <button class="pill" id="muteBtn" data-act="mute" title="Son">🔊</button>
+  <button class="pill" id="finishBtn" data-act="finish" hidden>🏁 Terminer</button>
+</div>
+
+<!-- ================= ÉCRAN 1 : INSCRIPTION ================= -->
+<section class="screen on" id="scr-setup">
+  <div class="wrap setup">
+    <div class="hero">
+      <div class="eyebrow">Le Kompa · Les P'tits Chimistes</div>
+      <h1>Le Grand Quiz 🏆</h1>
+      <p>Révision de tout ce qu'on a fait ensemble ! Inscrivez les enfants présents. À chaque question, l'écran tire un enfant au sort : bonne réponse = 1 point, sinon on tire quelqu'un d'autre.</p>
+    </div>
+
+    <div class="panel resume" id="resume" hidden>
+      <div class="txt" id="resumeTxt"></div>
+      <button class="big" data-act="resume">▶ Reprendre</button>
+      <button class="ghost" data-act="discard">Effacer</button>
+    </div>
+
+    <div class="panel">
+      <h2>👧🧒 Qui est là aujourd'hui ?</h2>
+      <p class="sub">Tapez le prénom des enfants présents (les cases vides sont ignorées). Touche Entrée pour passer à la case suivante.</p>
+      <div class="names" id="names"></div>
+      <div class="row">
+        <button class="addbtn" data-act="addName">＋ Ajouter un enfant</button>
+        <button class="ghost" id="reuseBtn" data-act="reuse" hidden></button>
+        <span class="count" id="nameCount"></span>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>⚙️ Réglages</h2>
+      <div class="setrow"><div class="lab">Séances</div><div class="chips" id="seanceChips"></div></div>
+      <div class="setrow"><div class="lab">Niveau</div><div class="chips" id="levelChips"></div></div>
+      <div class="setrow"><div class="lab">Durée</div><div class="chips" id="durChips"></div></div>
+      <p class="sub" id="qCount" style="margin:8px 0 0"></p>
+    </div>
+
+    <div class="err" id="setupErr"></div>
+    <button class="big go" data-act="start">C'est parti ! ▶</button>
+  </div>
+</section>
+
+<!-- ================= ÉCRAN 2 : JEU ================= -->
+<section class="screen" id="scr-game">
+  <div class="wrap game">
+    <div class="qcard">
+      <div class="timeup" id="timeup" hidden>
+        <span>⏰ Temps écoulé ! C'est la dernière question.</span>
+        <button class="ghost" data-act="extend">+5 min</button>
+      </div>
+      <div class="qmeta">
+        <span class="badge" id="qBadge"></span>
+        <span class="badge hard" id="qHard">⭐ Question de grand</span>
+        <span class="prog" id="qProg"></span>
+      </div>
+      <div class="qline">
+        <div class="qtext" id="qText"></div>
+        <button class="speak" data-act="speak" title="Lire la question à voix haute">🔈</button>
+      </div>
+      <div class="options" id="options"></div>
+      <div class="turn" id="turn"></div>
+      <div class="feedback" id="feedback" hidden></div>
+      <div class="actions" id="actions"></div>
+    </div>
+
+    <aside class="board" id="board">
+      <div class="head">
+        <h3>Scores</h3>
+        <button class="edbtn" data-act="edit">✏️ Modifier</button>
+      </div>
+      <p class="help" id="boardHelp">Un enfant lève la main ? Touchez son prénom pour lui donner la parole.</p>
+      <div class="kids" id="kids"></div>
+      <div class="addrow">
+        <input id="addKidInput" placeholder="Prénom d'un enfant en plus" maxlength="20">
+        <button data-act="addKid">＋</button>
+      </div>
+      <div class="keys">Clavier : <kbd>Espace</kbd> tirer au sort / question suivante · <kbd>A</kbd><kbd>B</kbd><kbd>C</kbd><kbd>D</kbd> réponse de l'enfant</div>
+    </aside>
+  </div>
+</section>
+
+<!-- ================= ÉCRAN 3 : PODIUM ================= -->
+<section class="screen" id="scr-end">
+  <div class="wrap end">
+    <div class="hero center">
+      <div class="eyebrow">Fin du quiz</div>
+      <h1>Bravo à tous les P'tits Chimistes ! 🎉</h1>
+      <p id="endSub"></p>
+    </div>
+    <div class="podium" id="podium"></div>
+    <div class="panel"><h2 style="margin-bottom:6px">Classement</h2><div id="ranking"></div></div>
+    <div class="endbtns">
+      <button class="big" data-act="replay">🔁 Rejouer avec les mêmes enfants</button>
+      <button class="ghost" data-act="newclass">👥 Nouvelle liste d'enfants</button>
+      <button class="ghost" data-act="backToGame" id="backToGame">↩ Revenir au quiz</button>
+    </div>
+  </div>
+</section>
+
+<footer>LE KOMPA · Les P'tits Chimistes</footer>
+<canvas id="confetti"></canvas>
+
+<script>
+/* ==========================================================================
+   QUESTIONS
+   Pour modifier / ajouter une question :
+     MC(séance, niveau, "question", [[emoji, "BONNE réponse"], [emoji, "réponse"], ...], "explication")
+     TF(séance, niveau, "affirmation", true/false, "explication")      ← Vrai ou faux
+   - La PREMIÈRE réponse de MC est toujours la bonne (l'ordre est mélangé à l'écran).
+   - niveau 1 = tout le monde (CP→CM2) · niveau 2 = question de grand (CE2→CM2)
+   - séance 0 = questions bonus « le métier de chimiste »
+   ========================================================================== */
+const SEANCES = {
+  1:"Le Volcan en Éruption", 2:"Le Papier Recyclé", 3:"Encre Invisible", 4:"Le Lait Magique",
+  5:"Ça se dissout ?", 6:"Flotte ou Coule ?", 7:"L'air, ce truc invisible", 8:"Le Fluide Magique",
+  9:"La Course des Liquides", 0:"Bonus : le métier de chimiste"
+};
+function MC(s,d,q,o,x){ return {s,d,q,o,a:0,x,tf:false}; }
+function TF(s,d,q,isTrue,x){ return {s,d,q,o:[["👍","Vrai"],["👎","Faux"]],a:isTrue?0:1,x,tf:true}; }
+
+const QUESTIONS = [
+  /* ---- Séance 1 : Le Volcan ---- */
+  MC(1,1,"Quels ingrédients a-t-on mélangés pour faire entrer le volcan en éruption ?",
+    [["🧪","Du bicarbonate et du vinaigre"],["🥛","Du lait et du sucre"],["🧂","De l'eau et du sel"],["🌻","De l'huile et de la farine"]],
+    "Le vinaigre (un acide) et le bicarbonate (une base) réagissent ensemble et fabriquent plein de bulles."),
+  MC(1,1,"Qu'y a-t-il dans les bulles qui sortent du volcan ?",
+    [["💨","Un gaz"],["💧","De l'eau"],["🏖️","Du sable"],["🔥","Du feu"]],
+    "C'est un gaz invisible : le dioxyde de carbone. C'est le même gaz que dans les boissons qui pétillent !"),
+  TF(1,1,"La mousse de notre volcan est brûlante comme de la vraie lave.", false,
+    "Pas du tout ! Notre réaction ne chauffe pas : la mousse est froide. Seule la vraie lave est brûlante."),
+  MC(1,1,"Comment appelle-t-on une montagne qui crache de la lave ?",
+    [["🌋","Un volcan"],["⛰️","Une colline"],["🏔️","Un glacier"],["🏝️","Une île"]],
+    "Un volcan ! Le nôtre était un volcan d'expérience : sa « lave » était une mousse froide."),
+  MC(1,2,"Dans l'expérience du volcan, le vinaigre est…",
+    [["🍋","Un acide"],["🧼","Une base"],["⚙️","Un métal"],["💨","Un gaz"]],
+    "Le vinaigre est un acide, comme le jus de citron. Le bicarbonate, lui, est une base. Acide + base = réaction !"),
+  MC(1,2,"Pourquoi la mousse déborde-t-elle du volcan ?",
+    [["🎈","Le gaz fabriqué prend de la place et pousse tout vers le haut"],["♨️","Le liquide se met à bouillir"],["❄️","Le bicarbonate fond comme de la glace"],["🌀","Parce qu'on a secoué la bouteille"]],
+    "La réaction fabrique beaucoup de gaz. Le gaz a besoin de place : il pousse le liquide, qui sort par le haut."),
+
+  /* ---- Séance 2 : Le Papier Recyclé ---- */
+  MC(2,1,"Avec quoi fabrique-t-on le papier au départ ?",
+    [["🌳","Avec le bois des arbres"],["🪨","Avec des cailloux"],["🧊","Avec de la glace"],["🧈","Avec du beurre"]],
+    "Le papier est fabriqué avec le bois des arbres, réduit en toutes petites fibres."),
+  MC(2,1,"Pour recycler le papier, on l'a déchiré en petits morceaux puis on l'a mis…",
+    [["💧","Dans l'eau"],["🧊","Au congélateur"],["🔥","Au four"],["🏖️","Dans du sable"]],
+    "Dans l'eau, le papier ramollit et les fibres se séparent : on obtient une pâte à papier."),
+  MC(2,1,"Pourquoi est-ce bien de recycler le papier ?",
+    [["🌍","On coupe moins d'arbres"],["🏋️","Le papier devient plus lourd"],["🌸","Ça fait pousser des fleurs"],["🍬","Le papier devient sucré"]],
+    "Recycler, c'est réutiliser des fibres déjà fabriquées : on coupe moins d'arbres et on gaspille moins d'eau et d'énergie."),
+  TF(2,1,"Il faut laisser sécher le papier recyclé avant de pouvoir dessiner dessus.", true,
+    "Oui ! Tant qu'il est mouillé, c'est une pâte molle. En séchant, les fibres se collent et la feuille devient solide."),
+  MC(2,2,"Le papier est fait de minuscules filaments emmêlés. Comment s'appellent-ils ?",
+    [["🧵","Des fibres"],["🐟","Des écailles"],["🌱","Des graines"],["🥤","Des bulles"]],
+    "Ce sont des fibres. En séchant, elles s'accrochent entre elles et forment une nouvelle feuille."),
+  MC(2,2,"À quoi sert la grille (le tamis) quand on fabrique le papier ?",
+    [["🕸️","À égoutter l'eau en gardant la pâte"],["🎨","À colorier la feuille"],["🔥","À chauffer la pâte"],["✂️","À découper la feuille"]],
+    "L'eau passe à travers les petits trous ; les fibres restent sur la grille et forment la feuille."),
+
+  /* ---- Séance 3 : Encre Invisible ---- */
+  MC(3,1,"Une encre invisible, c'est une encre…",
+    [["🙈","Qu'on ne voit pas tout de suite"],["🚫","Qui n'existe pas"],["🖤","Toute noire"],["🌈","De toutes les couleurs"]],
+    "Le message est bien là, mais on ne le voit pas… jusqu'à ce qu'on le révèle !"),
+  MC(3,1,"Pour faire apparaître un message secret, on utilise un…",
+    [["✨","Révélateur"],["🧹","Aspirateur"],["🌬️","Ventilateur"],["🌡️","Thermomètre"]],
+    "Le révélateur réagit avec l'encre invisible et fait apparaître le message."),
+  MC(3,1,"Qui utilise souvent des messages secrets ?",
+    [["🕵️","Les espions"],["🐟","Les poissons"],["☁️","Les nuages"],["🧦","Les chaussettes"]],
+    "Les espions ! Autrefois, ils écrivaient vraiment des messages à l'encre invisible."),
+  TF(3,1,"Le jus de citron est un acide.", true,
+    "Vrai ! C'est pour ça qu'il pique un peu la langue. Le vinaigre aussi est un acide."),
+  MC(3,2,"Un indicateur coloré, c'est un liquide qui…",
+    [["🎨","Change de couleur selon ce qu'on lui ajoute"],["🌟","Brille dans le noir"],["🥤","Fait toujours des bulles"],["🍋","Sent le citron"]],
+    "Un indicateur change de couleur selon qu'on ajoute un acide ou une base. C'est comme un détecteur !"),
+  MC(3,2,"Le jus de chou rouge est un indicateur naturel. Si on ajoute du vinaigre (un acide), il devient…",
+    [["🌸","Rose ou rouge"],["⚫","Noir"],["👻","Transparent"],["🧊","Glacé"]],
+    "Avec un acide, le jus de chou rouge devient rose-rouge. Avec une base (comme le bicarbonate), il devient bleu-vert !"),
+
+  /* ---- Séance 4 : Le Lait Magique ---- */
+  MC(4,1,"Qu'a-t-on utilisé pour faire « danser » les couleurs dans le lait ?",
+    [["🧴","Du liquide vaisselle"],["🧂","Du sel"],["🍬","Du sucre"],["🧊","Un glaçon"]],
+    "Une goutte de liquide vaisselle sur un coton-tige suffit à faire fuir les couleurs !"),
+  MC(4,1,"Que se passe-t-il quand on touche le lait avec le coton-tige plein de savon ?",
+    [["🌀","Les couleurs s'écartent et tourbillonnent"],["🧱","Le lait devient dur"],["😋","Le lait change de goût"],["😴","Rien du tout"]],
+    "Le savon pousse les couleurs vers les bords et les fait tourbillonner : c'est le lait magique !"),
+  TF(4,1,"Le liquide vaisselle « casse » la petite peau invisible à la surface du lait.", true,
+    "Vrai ! Le savon affaiblit cette « peau » : la surface tire alors les couleurs vers les bords."),
+  MC(4,2,"Comment s'appelle cette « peau » invisible à la surface des liquides ?",
+    [["💧","La tension superficielle"],["🍎","La gravité"],["⚡","L'électricité"],["☀️","L'évaporation"]],
+    "La tension superficielle : à la surface, les gouttes d'eau se tiennent la main comme une peau élastique."),
+  MC(4,2,"Grâce à cette « peau » de l'eau, quel petit insecte peut marcher sur une mare ?",
+    [["🦟","Le gerris (le « patineur »)"],["🐜","La fourmi"],["🐞","La coccinelle"],["🐝","L'abeille"]],
+    "Le gerris est si léger que la tension superficielle le porte : il glisse sur l'eau sans couler !"),
+  MC(4,2,"Le savon aime attraper quelque chose qui se trouve dans le lait. Quoi ?",
+    [["🧈","La matière grasse"],["🍬","Le sucre"],["🧂","Le sel"],["💨","L'air"]],
+    "Le savon attrape le gras : c'est pour ça qu'il nettoie les assiettes ! Dans le lait, ce mouvement fait bouger les couleurs."),
+
+  /* ---- Séance 5 : Ça se dissout ? ---- */
+  MC(5,1,"On met du sucre dans l'eau et on mélange. Le sucre…",
+    [["👻","Se dissout : on ne le voit plus, mais il est toujours là"],["💨","S'envole dans l'air"],["🧂","Se transforme en sel"],["⬆️","Flotte à la surface"]],
+    "Le sucre se dissout : il se sépare en morceaux si petits qu'on ne les voit plus, mais l'eau est bien sucrée !"),
+  MC(5,1,"Lequel de ces ingrédients ne se dissout PAS dans l'eau ?",
+    [["🏖️","Le sable"],["🍬","Le sucre"],["🧂","Le sel"],["🍯","Le sirop"]],
+    "Le sable reste en grains et finit au fond du verre : il ne se dissout pas."),
+  MC(5,1,"Comment séparer le sable de l'eau ?",
+    [["☕","En filtrant"],["🌬️","En soufflant dessus"],["🍬","En ajoutant du sucre"],["🔄","En secouant fort"]],
+    "Avec un filtre, l'eau passe et les grains de sable restent coincés."),
+  TF(5,1,"Le sucre se dissout plus vite dans l'eau chaude que dans l'eau froide.", true,
+    "Vrai ! C'est pour ça que le sucre fond si vite dans un chocolat chaud."),
+  MC(5,1,"Quel objet de la cuisine peut servir de filtre ?",
+    [["☕","Un filtre à café"],["🥄","Une cuillère"],["🍽️","Une assiette"],["🥛","Un verre"]],
+    "Le filtre à café est fait pour ça : il laisse passer le liquide et garde la poudre."),
+  MC(5,2,"Un filtre laisse passer…",
+    [["💧","L'eau, mais il retient les grains de sable"],["🏖️","Le sable, mais il retient l'eau"],["🚫","Rien du tout"],["✅","Absolument tout"]],
+    "Les trous du filtre sont plus petits que les grains de sable, mais assez grands pour laisser passer l'eau."),
+  MC(5,2,"Si on laisse de l'eau salée sécher au soleil, que retrouve-t-on au fond ?",
+    [["🧂","Du sel"],["👻","Rien du tout"],["🏖️","Du sable"],["🍬","Du sucre"]],
+    "L'eau s'évapore mais le sel reste ! C'est comme ça qu'on récolte le sel dans les marais salants."),
+
+  /* ---- Séance 6 : Flotte ou Coule ? ---- */
+  MC(6,1,"On pose une boule de pâte à modeler dans l'eau. Elle…",
+    [["⬇️","Coule"],["⬆️","Flotte"],["👻","Disparaît"],["🥤","Fait des bulles"]],
+    "En boule, la pâte à modeler coule au fond."),
+  MC(6,1,"Comment faire flotter cette même pâte à modeler ?",
+    [["⛵","Lui donner une forme de bateau"],["⚪","En faire une boule plus serrée"],["🎨","La colorier"],["💧","La mouiller avant"]],
+    "Même poids, autre forme ! En forme de bateau creux, elle pousse plus d'eau et elle flotte."),
+  TF(6,1,"Un objet lourd coule toujours.", false,
+    "Faux ! Les énormes bateaux en métal flottent grâce à leur forme creuse."),
+  MC(6,1,"Lequel de ces objets flotte dans l'eau ?",
+    [["🍎","Une pomme"],["🪨","Un caillou"],["🔑","Une clé"],["🥄","Une cuillère en métal"]],
+    "La pomme flotte car elle contient beaucoup d'air. Le caillou, la clé et la cuillère coulent."),
+  MC(6,2,"Pourquoi un énorme bateau en métal flotte-t-il ?",
+    [["🚢","Sa forme creuse pousse beaucoup d'eau, et l'eau le pousse vers le haut"],["🎈","Il est rempli d'hélium"],["🪶","Le métal est plus léger que l'eau"],["⚓","L'ancre le retient"]],
+    "La coque creuse déplace beaucoup d'eau. L'eau pousse alors le bateau vers le haut, assez fort pour le porter."),
+  MC(6,2,"La force de l'eau qui pousse les objets vers le haut s'appelle…",
+    [["🛁","La poussée d'Archimède"],["🍎","La force de Newton"],["🧲","L'aimantation"],["🌬️","La force du vent"]],
+    "La poussée d'Archimède ! Archimède, un savant grec, l'aurait découverte… dans son bain."),
+
+  /* ---- Séance 7 : L'air ---- */
+  TF(7,1,"On ne voit pas l'air, mais il existe vraiment.", true,
+    "Vrai ! L'air est invisible, mais on peut le sentir (le vent) et voir ce qu'il fait (les bulles, les ballons)."),
+  MC(7,1,"Qu'y a-t-il dans un ballon de baudruche gonflé ?",
+    [["💨","De l'air"],["👻","Rien du tout"],["💧","De l'eau"],["🏖️","Du sable"]],
+    "Il est rempli d'air ! L'air prend de la place : c'est lui qui gonfle le ballon."),
+  MC(7,1,"On enfonce un verre retourné dans l'eau, avec un papier coincé au fond. Le papier…",
+    [["📄","Reste sec"],["💦","Est tout mouillé"],["👻","Disparaît"],["🎨","Change de couleur"]],
+    "L'air enfermé dans le verre prend toute la place : l'eau ne peut pas monter jusqu'au papier !"),
+  MC(7,1,"Comment peut-on sentir l'air ?",
+    [["🌬️","Quand on souffle sur sa main ou qu'il y a du vent"],["👅","En le goûtant"],["👀","En le regardant"],["✋","En l'attrapant comme un caillou"]],
+    "On sent l'air quand il bouge : le vent, notre souffle, un éventail…"),
+  MC(7,2,"Si on penche le verre retourné sous l'eau, que voit-on ?",
+    [["⬆️","Des bulles d'air qui remontent"],["🌫️","De la fumée"],["😴","Rien du tout"],["🧊","De la glace"]],
+    "L'air s'échappe en bulles et l'eau prend sa place dans le verre."),
+  MC(7,2,"Pourquoi un parachute descend-il lentement ?",
+    [["🪂","L'air le freine en le poussant"],["🪶","Il ne pèse rien du tout"],["⚙️","Il a un petit moteur"],["🌍","La Terre ne l'attire pas"]],
+    "En tombant, le parachute pousse l'air… et l'air le pousse en retour : il freine la chute !"),
+
+  /* ---- Séance 8 : Le Fluide Magique ---- */
+  MC(8,1,"Avec quoi a-t-on fabriqué le fluide magique ?",
+    [["🌽","De la maïzena (fécule de maïs) et de l'eau"],["🌻","De la farine et de l'huile"],["🏖️","Du sable et du lait"],["🍬","Du sucre et du vinaigre"]],
+    "Juste de la fécule de maïs et de l'eau… et pourtant il se comporte de façon très bizarre !"),
+  MC(8,1,"Si on tape fort dessus avec le poing, le fluide magique…",
+    [["🧱","Devient dur comme un solide"],["💦","Éclabousse partout"],["🔥","Devient chaud"],["🌈","Change de couleur"]],
+    "Quand on le frappe vite et fort, il durcit d'un coup, comme un solide !"),
+  MC(8,1,"Si on enfonce doucement le doigt dedans, il…",
+    [["👆","S'enfonce comme dans un liquide"],["🏀","Rebondit"],["💥","Casse en morceaux"],["🧱","Reste tout dur"]],
+    "Doucement, il se laisse traverser comme un liquide. Tout dépend de la vitesse !"),
+  TF(8,1,"Le fluide magique peut être un peu solide et un peu liquide.", true,
+    "Vrai ! Il coule quand on le laisse tranquille et il durcit quand on le presse vite."),
+  MC(8,2,"Comment appelle-t-on ce genre de fluide bizarre ?",
+    [["🧪","Un fluide non-newtonien"],["⚡","Un fluide électrique"],["💨","Un gaz"],["🪙","Un métal liquide"]],
+    "Un fluide non-newtonien : sa façon de couler change selon la force qu'on lui applique."),
+  MC(8,2,"Dans la nature, qu'est-ce qui ressemble au fluide magique ?",
+    [["🏜️","Les sables mouvants"],["❄️","La neige"],["☁️","Les nuages"],["🌧️","La pluie"]],
+    "Les sables mouvants ! Plus on se débat vite, plus ils durcissent : il faut bouger tout doucement."),
+
+  /* ---- Séance 9 : La Course des Liquides ---- */
+  MC(9,1,"Lequel de ces liquides coule le plus lentement ?",
+    [["🍯","Le miel"],["💧","L'eau"],["🧃","Le jus de pomme"],["🥛","Le lait"]],
+    "Le miel est épais : il coule très lentement. On dit qu'il est visqueux."),
+  MC(9,1,"Un liquide épais qui coule lentement, on dit qu'il est…",
+    [["🍯","Visqueux"],["🔍","Transparent"],["🥤","Pétillant"],["🧂","Salé"]],
+    "Visqueux ! Le miel, le sirop ou le shampoing sont visqueux."),
+  MC(9,1,"On verse de l'huile dans un verre d'eau. L'huile…",
+    [["⬆️","Reste au-dessus de l'eau"],["⬇️","Tombe au fond"],["👻","Disparaît dans l'eau"],["💧","Se transforme en eau"]],
+    "L'huile est moins dense que l'eau : elle reste au-dessus, sans se mélanger."),
+  TF(9,1,"Un liquide visqueux coule plus vite que l'eau.", false,
+    "Faux ! Un liquide visqueux, comme le miel, coule beaucoup plus lentement que l'eau."),
+  MC(9,2,"On verse du miel, de l'eau et de l'huile dans le même verre. Lequel finit tout en bas ?",
+    [["🍯","Le miel"],["🌻","L'huile"],["💧","L'eau"],["🔄","Ils se mélangent tous"]],
+    "Le miel est le plus dense : il descend au fond. L'eau se place au milieu et l'huile flotte tout en haut."),
+  MC(9,2,"Un liquide qui va au fond parce qu'il est plus « lourd » pour la même quantité est plus…",
+    [["⚖️","Dense"],["🏃","Rapide"],["🔥","Chaud"],["🍬","Sucré"]],
+    "Plus dense ! La densité, c'est à quel point la matière est « serrée » dans un même volume."),
+
+  /* ---- Bonus : le métier de chimiste ---- */
+  MC(0,1,"Pendant une expérience, a-t-on le droit de goûter les produits ?",
+    [["🙅","Non, jamais sans l'accord d'un adulte"],["😋","Oui, tout le temps"],["🥄","Oui, avec une grande cuillère"],["👃","Seulement si ça sent bon"]],
+    "Un vrai chimiste ne goûte jamais ses produits ! On observe avec les yeux… et on garde la bouche fermée."),
+  MC(0,1,"Pourquoi les chimistes portent-ils des lunettes de protection ?",
+    [["🥽","Pour protéger leurs yeux des éclaboussures"],["😎","Pour être à la mode"],["🔭","Pour voir plus loin"],["🌙","Pour voir dans le noir"]],
+    "Les lunettes protègent les yeux si un liquide gicle pendant l'expérience."),
+  MC(0,1,"Où note-t-on ce qu'on a observé pendant l'expérience ?",
+    [["📄","Sur la fiche d'observation"],["🪟","Sur la fenêtre"],["✋","Sur sa main"],["🧱","Sur le mur"]],
+    "Sur la fiche d'observation : on dessine et on écrit ce qu'on a vu, comme un vrai scientifique."),
+  MC(0,2,"Avant une expérience, on essaie de deviner ce qui va se passer. Comment ça s'appelle ?",
+    [["💭","Une hypothèse"],["📖","Une recette"],["🎁","Une surprise"],["📝","Une dictée"]],
+    "Une hypothèse ! Ensuite, l'expérience nous dit si on avait raison… ou pas."),
+];
+
+/* ==========================================================================
+   MOTEUR DU QUIZ
+   ========================================================================== */
+const LS_KEY = 'ptits-chimistes-quiz-v1';
+const COLORS = ['#A30E44','#2F7D52','#2D6CB5','#C26A00','#7A3EB1','#0E8A8A','#B5367A','#5B6B12','#C0392B','#3D5A80','#8E5A2B','#1F7A4D'];
+const LETTERS = 'ABCD';
+const $ = id => document.getElementById(id);
+const esc = s => String(s==null?'':s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const shuffle = a => { for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
+const store = {
+  get(k){ try{ const v=localStorage.getItem(k); return v?JSON.parse(v):null; }catch(e){ return null; } },
+  set(k,v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} },
+  del(k){ try{ localStorage.removeItem(k); }catch(e){} }
+};
+
+// ---- réglages de départ ----
+let setupNames = Array(10).fill('');
+let setupSeances = [1,2,3,4,5,6,7,8,9,0];
+let setupLevel = 'all';
+let setupMinutes = 40;
+
+let S = null;              // état de la partie
+let runningSince = null;   // chrono
+let editing = false;
+let autoTimer = null;
+let muted = !!store.get('ptits-chimistes-quiz-mute');
+
+/* ---------------- écrans ---------------- */
+function show(id){
+  document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id===id));
+  const inGame = id==='scr-game';
+  $('clock').hidden = !inGame;
+  $('finishBtn').hidden = !inGame;
+  window.scrollTo(0,0);
+}
+
+/* ---------------- inscription ---------------- */
+function renderSetup(){
+  $('names').innerHTML = setupNames.map((n,i)=>`
+    <div class="namefield">
+      <span class="av" style="background:${COLORS[i%COLORS.length]}">${i+1}</span>
+      <input data-i="${i}" value="${esc(n)}" placeholder="Prénom ${i+1}" maxlength="20" autocomplete="off">
+      <button class="rm" data-act="rmName" data-i="${i}" title="Retirer cette case">✕</button>
+    </div>`).join('');
+  updateNameCount();
+
+  const order = [1,2,3,4,5,6,7,8,9,0];
+  $('seanceChips').innerHTML = order.map(s =>
+    `<button class="tog ${setupSeances.includes(s)?'on':''}" data-act="seance" data-s="${s}" title="${esc(SEANCES[s])}">${s===0?'⭐ Bonus':'Séance '+s}</button>`).join('');
+  $('levelChips').innerHTML = [['all','Tout le monde (CP → CM2)'],['easy','Petits seulement (CP – CE1)']].map(([v,l]) =>
+    `<button class="tog ${setupLevel===v?'on':''}" data-act="level" data-v="${v}">${l}</button>`).join('');
+  $('durChips').innerHTML = [20,30,40,50,60].map(m =>
+    `<button class="tog ${setupMinutes===m?'on':''}" data-act="dur" data-v="${m}">${m} min</button>`).join('');
+  const n = filteredQuestions().length;
+  $('qCount').textContent = `${n} question${n>1?'s':''} sélectionnée${n>1?'s':''} — compter environ 1 minute par question. Le quiz s'arrête à la fin du temps ou des questions.`;
+}
+function updateNameCount(){
+  const n = setupNames.filter(s=>s.trim()).length;
+  $('nameCount').textContent = n ? `${n} enfant${n>1?'s':''} inscrit${n>1?'s':''}` : '';
+}
+function filteredQuestions(seances=setupSeances, level=setupLevel){
+  return QUESTIONS.map((q,i)=>({q,i})).filter(({q}) => seances.includes(q.s) && (level==='all' || q.d===1)).map(o=>o.i);
+}
+function buildDeck(seances, level){
+  // mélange, puis évite deux questions de la même séance à la suite
+  const pool = shuffle(filteredQuestions(seances, level));
+  const out = [];
+  while(pool.length){
+    const last = out.length ? QUESTIONS[out[out.length-1]].s : null;
+    let k = pool.findIndex(i => QUESTIONS[i].s !== last);
+    if(k<0) k = 0;
+    out.push(pool.splice(k,1)[0]);
+  }
+  return out;
+}
+
+function startGame(names, settings){
+  const deck = buildDeck(settings.seances, settings.level);
+  if(!deck.length){ $('setupErr').textContent = 'Choisissez au moins une séance.'; return; }
+  S = {
+    nQ: QUESTIONS.length, settings,
+    kids: names.map((n,i)=>({id:i+1, name:n, score:0, asked:0, color:COLORS[i%COLORS.length]})),
+    nextId: names.length+1,
+    deck, pos:0, minutes:settings.minutes, elapsed:0, paused:false, timeUp:false, ended:false,
+    phase:'pick', current:null, tried:[], wrong:[], order:[], fb:null
+  };
+  runningSince = Date.now();
+  editing = false;
+  loadQuestion();
+  show('scr-game');
+}
+
+/* ---------------- chrono ---------------- */
+function elapsedMs(){ return S ? S.elapsed + (runningSince ? Date.now()-runningSince : 0) : 0; }
+function pauseClock(){ if(runningSince){ S.elapsed = elapsedMs(); runningSince = null; } }
+function resumeClock(){ if(!runningSince) runningSince = Date.now(); }
+function fmt(ms){ const t=Math.max(0,Math.ceil(ms/1000)); return String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0'); }
+function updateClock(){
+  if(!S || S.ended) return;
+  const rem = S.minutes*60000 - elapsedMs();
+  const c = $('clock');
+  c.textContent = (S.paused ? '⏸ ' : '⏱ ') + fmt(rem);
+  c.classList.toggle('low', rem < 5*60000);
+  c.classList.toggle('paused', S.paused);
+  if(rem <= 0 && !S.timeUp){ S.timeUp = true; sound('time'); save(); renderGame(); }
+}
+let saveTick = 0;
+setInterval(()=>{ updateClock(); if(S && !S.ended && ++saveTick%20===0) save(); }, 500);
+
+/* ---------------- sauvegarde (reprise si la page se recharge) ---------------- */
+function save(){
+  if(!S) return;
+  const copy = Object.assign({}, S, {elapsed: elapsedMs()});
+  if(copy.phase==='drawing') copy.phase = 'pick';
+  store.set(LS_KEY, copy);
+}
+
+/* ---------------- déroulé d'une question ---------------- */
+const curQ = () => QUESTIONS[S.deck[S.pos]];
+const kidById = id => S.kids.find(k=>k.id===id);
+const candidates = () => S.kids.filter(k => !S.tried.includes(k.id));
+
+function loadQuestion(){
+  const q = curQ();
+  const idx = q.o.map((_,i)=>i);
+  S.order = q.tf ? idx : shuffle(idx);
+  S.phase = 'pick'; S.current = null; S.tried = []; S.wrong = []; S.fb = null;
+  if('speechSynthesis' in window) speechSynthesis.cancel();
+  save(); renderGame();
+}
+
+function draw(){
+  clearTimeout(autoTimer);
+  if(!S || !['pick','answer'].includes(S.phase)) return;
+  if(S.current){ // « Un autre enfant » : celui-ci passe son tour pour cette question
+    const k=kidById(S.current); if(k){ k.asked=Math.max(0,k.asked-1); S.tried.push(k.id); } S.current=null;
+  }
+  const c = candidates();
+  if(!c.length){ revealAnswer('Personne n\'a trouvé cette fois-ci…'); return; }
+  // priorité aux enfants qui ont été interrogés le moins souvent
+  const min = Math.min(...c.map(k=>k.asked));
+  const pool = c.filter(k=>k.asked===min);
+  const winner = pool[Math.floor(Math.random()*pool.length)];
+  S.phase = 'drawing'; S.fb = null; renderGame();
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const steps = (c.length>1 && !reduce) ? 16 : 1;
+  let i = 0, delay = 55, prev = null;
+  (function tick(){
+    if(i < steps-1){
+      let k; do { k = c[Math.floor(Math.random()*c.length)]; } while(c.length>1 && k===prev);
+      prev = k;
+      $('turnName').textContent = k.name;
+      flashKid(k.id); sound('tick');
+      i++; delay *= 1.14; setTimeout(tick, delay);
+    } else {
+      flashKid(null); choose(winner.id);
+    }
+  })();
+}
+function flashKid(id){ document.querySelectorAll('.kid').forEach(el => el.classList.toggle('flash', +el.dataset.kid===id)); }
+
+function choose(id){
+  const k = kidById(id); if(!k) return;
+  k.asked++;
+  S.current = id; S.phase = 'answer';
+  sound('pick'); save(); renderGame();
+}
+function pickManual(id){
+  if(!S || !['pick','answer'].includes(S.phase)) return;
+  if(S.tried.includes(id) || S.current===id) return;
+  clearTimeout(autoTimer);
+  if(S.current){ const p=kidById(S.current); if(p) p.asked=Math.max(0,p.asked-1); }
+  S.fb = null;
+  choose(id);
+}
+
+function answer(o){
+  if(S.phase!=='answer') return;
+  clearTimeout(autoTimer);
+  const q = curQ(), k = kidById(S.current);
+  if(o === q.a){
+    k.score++;
+    S.phase = 'reveal'; S.winner = k.id;
+    S.fb = {type:'good', html:`🎉 Bravo ${esc(k.name)} ! +1 point`};
+    sound('good'); confetti(70); save(); renderGame(true);
+    return;
+  }
+  S.wrong.push(o); S.tried.push(k.id); S.current = null;
+  sound('bad');
+  const left = q.o.length - S.wrong.length;
+  if(left <= 1 || !candidates().length){
+    revealAnswer(`Pas tout à fait, ${esc(k.name)}…`);
+    return;
+  }
+  S.phase = 'pick';
+  S.fb = {type:'bad', html:`Pas tout à fait, ${esc(k.name)} ! On tire au sort quelqu'un d'autre…`};
+  save(); renderGame();
+  autoTimer = setTimeout(()=>{ if(S && S.phase==='pick') draw(); }, 1600);
+}
+function revealAnswer(prefix){
+  clearTimeout(autoTimer);
+  const q = curQ();
+  if(S.current){ S.current = null; }
+  S.phase = 'reveal'; S.winner = null;
+  S.fb = {type:'info', html:`${prefix ? prefix+' ' : ''}La bonne réponse était : <b>${esc(q.o[q.a][1])}</b>`};
+  save(); renderGame();
+}
+function next(){
+  clearTimeout(autoTimer);
+  if(S.timeUp || S.pos >= S.deck.length-1){ finish(); return; }
+  S.pos++; loadQuestion();
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+/* ---------------- affichage du jeu ---------------- */
+function renderGame(popCorrect){
+  if(!S) return;
+  const q = curQ();
+  $('qBadge').textContent = q.s ? `Séance ${q.s} · ${SEANCES[q.s]}` : SEANCES[0];
+  $('qHard').hidden = q.d !== 2;
+  $('qProg').textContent = `Question ${S.pos+1} / ${S.deck.length}`;
+  $('qText').innerHTML = (q.tf ? '<span class="tf">Vrai ou faux ?</span>' : '') + esc(q.q);
+  $('timeup').hidden = !S.timeUp || S.phase==='end';
+
+  const canClick = S.phase==='answer';
+  const opts = $('options');
+  opts.className = 'options' + (canClick ? '' : ' locked');
+  opts.innerHTML = S.order.map((o,i)=>{
+    const isWrong = S.wrong.includes(o);
+    const isRight = S.phase==='reveal' && o===q.a;
+    const cls = isWrong ? 'wrong' : isRight ? ('correct' + (popCorrect?' pop':'')) : '';
+    return `<button class="opt ${cls}" data-act="opt" data-o="${o}" ${(!canClick||isWrong)?'disabled':''}>
+      <span class="l">${LETTERS[i]}</span><span class="e">${q.o[o][0]}</span><span class="t">${esc(q.o[o][1])}</span></button>`;
+  }).join('');
+
+  // panneau « qui répond ? »
+  const last = S.timeUp || S.pos >= S.deck.length-1;
+  let label, name, nameCls='', btns='', hint='';
+  if(S.phase==='pick'){
+    label = 'Qui répond ?'; name = '?'; nameCls = 'none';
+    btns = `<button class="big" data-act="draw">🎲 Tirer au sort</button>`;
+    hint = 'ou touchez le prénom d\'un enfant qui lève la main';
+  } else if(S.phase==='drawing'){
+    label = 'On tire au sort…'; name = '…'; nameCls = 'spin';
+  } else if(S.phase==='answer'){
+    const k = kidById(S.current);
+    label = 'C\'est au tour de'; name = k ? k.name : '?';
+    btns = `<button class="ghost" data-act="draw" title="Si l'enfant ne veut pas répondre">↻ Un autre enfant</button>`;
+    hint = 'Touchez la réponse donnée par l\'enfant';
+  } else if(S.phase==='reveal'){
+    const w = S.winner ? kidById(S.winner) : null;
+    label = w ? 'Point pour' : 'Réponse révélée'; name = w ? w.name : '—'; nameCls = w ? '' : 'none';
+    btns = `<button class="big" data-act="next">${last ? 'Voir le podium 🏆' : 'Question suivante ▶'}</button>`;
+  }
+  $('turn').innerHTML = `
+    <div class="who"><small>${label}</small><div class="name ${nameCls}" id="turnName">${esc(name)}</div>
+      ${hint ? `<div class="hint">${hint}</div>` : ''}</div>
+    <div class="btns">${btns}</div>`;
+
+  // message + explication
+  const fb = $('feedback');
+  if(S.fb || S.phase==='reveal'){
+    fb.hidden = false;
+    fb.className = 'feedback ' + (S.fb ? S.fb.type : 'info');
+    fb.innerHTML = (S.fb ? S.fb.html : '') + (S.phase==='reveal' ? `<span class="x">💡 ${esc(q.x)}</span>` : '');
+  } else fb.hidden = true;
+
+  $('actions').innerHTML = ['pick','answer'].includes(S.phase)
+    ? `<button class="ghost" data-act="reveal">👁 Révéler la réponse</button>` : '';
+
+  renderBoard();
+  updateClock();
+}
+
+function renderBoard(){
+  $('board').classList.toggle('editing', editing);
+  $('board').querySelector('.edbtn').textContent = editing ? '✓ Terminé' : '✏️ Modifier';
+  $('boardHelp').textContent = editing
+    ? 'Corrigez les points avec − / +, retirez ou ajoutez un enfant.'
+    : 'Un enfant lève la main ? Touchez son prénom pour lui donner la parole.';
+  const max = Math.max(0, ...S.kids.map(k=>k.score));
+  $('kids').innerHTML = S.kids.map(k => `
+    <div class="kid ${S.current===k.id?'cur':''} ${S.tried.includes(k.id)?'tried':''}" data-kid="${k.id}">
+      <span class="av" style="background:${k.color}">${esc((k.name.trim()[0]||'?').toUpperCase())}</span>
+      <span class="nm">${esc(k.name)}${max>0 && k.score===max ? ' 👑' : ''}</span>
+      <span class="ed">
+        <button class="mini" data-act="minus" data-id="${k.id}" title="Retirer un point">−</button>
+        <button class="mini" data-act="plus" data-id="${k.id}" title="Ajouter un point">+</button>
+        <button class="mini del" data-act="del" data-id="${k.id}" title="Retirer cet enfant">✕</button>
+      </span>
+      <span class="pts ${S.phase==='reveal' && S.winner===k.id ? 'bump':''}">${k.score}</span>
+    </div>`).join('');
+}
+
+function addKid(){
+  const inp = $('addKidInput'); const name = inp.value.trim();
+  if(!name) return;
+  const minAsked = S.kids.length ? Math.min(...S.kids.map(k=>k.asked)) : 0;
+  const id = S.nextId++;
+  S.kids.push({id, name, score:0, asked:minAsked, color:COLORS[(id-1)%COLORS.length]});
+  inp.value = ''; save(); renderBoard(); inp.focus();
+}
+function delKid(id){
+  const k = kidById(id); if(!k) return;
+  if(S.kids.length<=1){ alert('Il faut au moins un enfant dans la partie.'); return; }
+  if(!confirm(`Retirer ${k.name} de la partie ?`)) return;
+  S.kids = S.kids.filter(x=>x.id!==id);
+  S.tried = S.tried.filter(x=>x!==id);
+  if(S.current===id){ S.current=null; if(S.phase==='answer') S.phase='pick'; }
+  save(); renderGame();
+}
+
+/* ---------------- fin ---------------- */
+function finish(){
+  clearTimeout(autoTimer);
+  pauseClock();
+  S.ended = true; save();
+  const sorted = [...S.kids].sort((a,b)=> b.score-a.score || a.name.localeCompare(b.name,'fr'));
+  const rankOf = k => 1 + S.kids.filter(x=>x.score>k.score).length;
+  const medals = {1:'🥇',2:'🥈',3:'🥉'};
+  const top = sorted.slice(0,3);
+  const visual = [top[1], top[0], top[2]].filter(Boolean);
+  $('podium').innerHTML = visual.map(k => {
+    const r = rankOf(k); const pos = top.indexOf(k)+1;
+    return `<div class="step p${pos}"><div class="medal">${medals[r]||'🏅'}</div>
+      <div class="nm">${esc(k.name)}</div><div class="pt">${k.score} point${k.score>1?'s':''}</div>
+      <div class="block">${r}</div></div>`;
+  }).join('');
+  $('ranking').innerHTML = sorted.map(k => `
+    <div class="rank"><span class="r">${rankOf(k)}</span><span class="av" style="background:${k.color}">${esc((k.name.trim()[0]||'?').toUpperCase())}</span>
+    <span class="nm">${esc(k.name)}</span><span class="s">${k.score}</span></div>`).join('');
+  const played = S.pos + 1, mins = Math.round(elapsedMs()/60000);
+  const dur = mins < 1 ? 'moins d\'une minute' : `${mins} minute${mins>1?'s':''}`;
+  $('endSub').textContent = `${played} question${played>1?'s':''} en ${dur}. Tout le monde a bien travaillé !`;
+  show('scr-end');
+  sound('fanfare'); confetti(220);
+}
+
+/* ---------------- sons & voix ---------------- */
+let AC = null;
+function tone(f, dur, type='sine', when=0, vol=.14){
+  if(muted) return;
+  try{
+    AC = AC || new (window.AudioContext||window.webkitAudioContext)();
+    const t = AC.currentTime + when, o = AC.createOscillator(), g = AC.createGain();
+    o.type = type; o.frequency.value = f;
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t+dur);
+    o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t+dur+.02);
+  }catch(e){}
+}
+function sound(k){
+  if(k==='tick') tone(900,.04,'square',0,.03);
+  if(k==='pick'){ tone(660,.12,'triangle'); tone(990,.2,'triangle',.1); }
+  if(k==='good') [523,659,784,1047].forEach((f,i)=>tone(f,.22,'triangle',i*.09));
+  if(k==='bad'){ tone(320,.18,'sawtooth',0,.06); tone(230,.3,'sawtooth',.16,.06); }
+  if(k==='time') [880,660,880,660].forEach((f,i)=>tone(f,.15,'square',i*.18,.06));
+  if(k==='fanfare') [523,523,523,659,784,659,784,1047].forEach((f,i)=>tone(f,.25,'triangle',i*.13));
+}
+function speak(){
+  if(!('speechSynthesis' in window)) return;
+  speechSynthesis.cancel();
+  const q = curQ();
+  let txt = (q.tf ? 'Vrai ou faux ? ' : '') + q.q + '. ';
+  if(!q.tf) S.order.forEach((o,i)=>{ if(!S.wrong.includes(o)) txt += `Réponse ${LETTERS[i]} : ${q.o[o][1]}. `; });
+  if(S.phase==='reveal') txt = `La bonne réponse est : ${q.o[q.a][1]}. ${q.x}`;
+  const u = new SpeechSynthesisUtterance(txt.replace(/[«»]/g,''));
+  u.lang = 'fr-FR'; u.rate = .95;
+  const v = speechSynthesis.getVoices().find(v => v.lang && v.lang.toLowerCase().startsWith('fr'));
+  if(v) u.voice = v;
+  speechSynthesis.speak(u);
+}
+
+/* ---------------- confettis ---------------- */
+let confRAF = null;
+function confetti(n){
+  if(window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const c = $('confetti'), ctx = c.getContext('2d');
+  c.width = innerWidth; c.height = innerHeight;
+  const cols = ['#A30E44','#F2839E','#2F7D52','#F2C46B','#2D6CB5','#7A3EB1'];
+  const ps = Array.from({length:n}, ()=>({x:Math.random()*c.width, y:-20-Math.random()*c.height*.4,
+    vx:(Math.random()-.5)*4, vy:2+Math.random()*4, r:4+Math.random()*5, c:cols[Math.floor(Math.random()*cols.length)],
+    a:Math.random()*6, va:(Math.random()-.5)*.3}));
+  cancelAnimationFrame(confRAF);
+  let f = 0;
+  (function step(){
+    ctx.clearRect(0,0,c.width,c.height);
+    ps.forEach(p=>{ p.x+=p.vx; p.y+=p.vy; p.vy+=.04; p.a+=p.va;
+      ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.a); ctx.fillStyle=p.c; ctx.fillRect(-p.r,-p.r/2,p.r*2,p.r); ctx.restore(); });
+    if(++f < 230) confRAF = requestAnimationFrame(step); else ctx.clearRect(0,0,c.width,c.height);
+  })();
+}
+
+/* ---------------- clics ---------------- */
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-act]');
+  if(t){ if(t.tagName==='BUTTON') t.blur(); handle(t.dataset.act, t); return; }
+  const kidEl = e.target.closest('.kid');
+  if(kidEl && !editing && S) pickManual(+kidEl.dataset.kid);
+});
+
+function handle(act, el){
+  const busy = S && S.phase==='drawing';
+  switch(act){
+    // --- inscription ---
+    case 'addName':
+      setupNames.push(''); renderSetup();
+      { const ins = $('names').querySelectorAll('input'); ins[ins.length-1].focus(); }
+      break;
+    case 'rmName':
+      setupNames.splice(+el.dataset.i,1);
+      if(!setupNames.length) setupNames.push('');
+      renderSetup(); break;
+    case 'reuse': {
+      const saved = store.get(LS_KEY);
+      if(saved && saved.kids){ setupNames = saved.kids.map(k=>k.name); while(setupNames.length<10) setupNames.push(''); renderSetup(); }
+      break; }
+    case 'seance': {
+      const s = +el.dataset.s;
+      setupSeances = setupSeances.includes(s) ? setupSeances.filter(x=>x!==s) : [...setupSeances, s];
+      renderSetup(); break; }
+    case 'level': setupLevel = el.dataset.v; renderSetup(); break;
+    case 'dur': setupMinutes = +el.dataset.v; renderSetup(); break;
+    case 'start': {
+      const names = setupNames.map(s=>s.trim()).filter(Boolean);
+      if(!names.length){ $('setupErr').textContent = 'Ajoutez au moins un prénom pour commencer.'; return; }
+      $('setupErr').textContent = '';
+      startGame(names, {seances:[...setupSeances], level:setupLevel, minutes:setupMinutes});
+      break; }
+    case 'resume': {
+      const saved = store.get(LS_KEY); if(!saved) return;
+      S = saved; S.phase = S.phase==='drawing' ? 'pick' : S.phase;
+      runningSince = S.paused ? null : Date.now();
+      editing = false; show('scr-game'); renderGame();
+      break; }
+    case 'discard': store.del(LS_KEY); initSetup(); break;
+
+    // --- jeu ---
+    case 'draw': if(!busy) draw(); break;
+    case 'opt': if(!busy) answer(+el.dataset.o); break;
+    case 'reveal': if(!busy && confirm('Révéler la réponse sans donner de point ?')) revealAnswer(''); break;
+    case 'next': if(!busy) next(); break;
+    case 'speak': speak(); break;
+    case 'edit': editing = !editing; renderBoard(); if(editing) $('addKidInput').focus(); break;
+    case 'plus': { const k=kidById(+el.dataset.id); if(k){ k.score++; save(); renderBoard(); } break; }
+    case 'minus': { const k=kidById(+el.dataset.id); if(k){ k.score=Math.max(0,k.score-1); save(); renderBoard(); } break; }
+    case 'del': if(!busy) delKid(+el.dataset.id); break;
+    case 'addKid': addKid(); break;
+    case 'extend': S.minutes += 5; S.timeUp = false; save(); renderGame(); break;
+    case 'clock':
+      if(!S) return;
+      S.paused = !S.paused; S.paused ? pauseClock() : resumeClock(); save(); updateClock(); break;
+    case 'finish': if(!busy && confirm('Terminer le quiz maintenant et afficher le podium ?')) finish(); break;
+    case 'mute':
+      muted = !muted; store.set('ptits-chimistes-quiz-mute', muted);
+      $('muteBtn').textContent = muted ? '🔇' : '🔊'; break;
+
+    // --- fin ---
+    case 'replay': {
+      const names = S.kids.map(k=>k.name);
+      startGame(names, S.settings); break; }
+    case 'newclass': store.del(LS_KEY); S = null; setupNames = Array(10).fill(''); initSetup(); show('scr-setup'); break;
+    case 'backToGame':
+      S.ended = false;
+      if(S.timeUp){ S.minutes += 5; S.timeUp = false; }
+      resumeClock(); S.paused = false;
+      if(S.phase==='reveal' && S.pos < S.deck.length-1){ S.pos++; loadQuestion(); } else { save(); renderGame(); }
+      show('scr-game'); break;
+  }
+}
+
+/* ---------------- saisie / clavier ---------------- */
+$('names').addEventListener('input', e => {
+  if(e.target.dataset.i==null) return;
+  setupNames[+e.target.dataset.i] = e.target.value;
+  updateNameCount();
+});
+document.addEventListener('keydown', e => {
+  const t = e.target;
+  if(t.matches && t.matches('input')){
+    if(e.key==='Enter'){
+      e.preventDefault();
+      if(t.id==='addKidInput'){ addKid(); return; }
+      if(t.dataset.i!=null){
+        const i = +t.dataset.i;
+        if(i === setupNames.length-1){ handle('addName'); }
+        else $('names').querySelectorAll('input')[i+1].focus();
+      }
+    }
+    return;
+  }
+  if(!S || !$('scr-game').classList.contains('on') || editing) return;
+  const k = e.key.toLowerCase();
+  const idx = {'a':0,'b':1,'c':2,'d':3,'1':0,'2':1,'3':2,'4':3}[k];
+  if(idx!=null && S.phase==='answer'){
+    const o = S.order[idx];
+    if(o!=null && !S.wrong.includes(o)) answer(o);
+    e.preventDefault(); return;
+  }
+  if(k===' ' || k==='enter'){
+    e.preventDefault();
+    if(S.phase==='pick') draw(); else if(S.phase==='reveal') next();
+  }
+});
+
+/* ---------------- démarrage ---------------- */
+function initSetup(){
+  const saved = store.get(LS_KEY);
+  const valid = saved && saved.kids && saved.kids.length && saved.nQ===QUESTIONS.length && Array.isArray(saved.deck);
+  if(valid && !saved.ended){
+    $('resume').hidden = false;
+    $('resumeTxt').innerHTML = `Une partie est en cours : <b>question ${saved.pos+1} / ${saved.deck.length}</b>, ${saved.kids.length} enfant${saved.kids.length>1?'s':''} (${saved.kids.slice(0,4).map(k=>esc(k.name)).join(', ')}${saved.kids.length>4?'…':''}).`;
+  } else $('resume').hidden = true;
+  const reuse = $('reuseBtn');
+  if(saved && saved.kids && saved.kids.length){
+    reuse.hidden = false;
+    reuse.textContent = `↺ Reprendre la dernière liste (${saved.kids.length} enfant${saved.kids.length>1?'s':''})`;
+  } else reuse.hidden = true;
+  $('setupErr').textContent = '';
+  renderSetup();
+}
+$('muteBtn').textContent = muted ? '🔇' : '🔊';
+initSetup();
+</script>
+</body>
+</html>
